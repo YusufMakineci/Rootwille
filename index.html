@@ -36,11 +36,11 @@
       font-family: 'Space Grotesk', system-ui, sans-serif;
       overflow-x: hidden;
       background-image:
-        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px),
-        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08), transparent 55%),
-        radial-gradient(circle at 50% 100%, rgba(255, 59, 92, 0.06), transparent 50%);
-      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.09), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(255, 59, 92, 0.07), transparent 50%);
+      background-size: 30px 30px, 30px 30px, 100% 100%, 100% 100%;
     }
 
     .font-mono-tech {
@@ -51,25 +51,25 @@
       background: var(--card);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 1.25rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
     }
 
     .glow-hacker {
-      border-color: rgba(255, 59, 92, 0.6);
-      box-shadow: 0 0 24px rgba(255, 59, 92, 0.2), inset 0 0 12px rgba(255, 59, 92, 0.08);
+      border-color: rgba(255, 59, 92, 0.65);
+      box-shadow: 0 0 24px rgba(255, 59, 92, 0.22), inset 0 0 12px rgba(255, 59, 92, 0.08);
     }
     .glow-antivirus {
-      border-color: rgba(0, 229, 255, 0.6);
+      border-color: rgba(0, 229, 255, 0.65);
       box-shadow: 0 0 24px rgba(0, 229, 255, 0.2), inset 0 0 12px rgba(0, 229, 255, 0.08);
     }
     .glow-analyst {
-      border-color: rgba(255, 176, 32, 0.6);
+      border-color: rgba(255, 176, 32, 0.65);
       box-shadow: 0 0 24px rgba(255, 176, 32, 0.2), inset 0 0 12px rgba(255, 176, 32, 0.08);
     }
     .glow-engineer {
-      border-color: rgba(0, 230, 118, 0.55);
+      border-color: rgba(0, 230, 118, 0.6);
       box-shadow: 0 0 24px rgba(0, 230, 118, 0.18), inset 0 0 12px rgba(0, 230, 118, 0.08);
     }
 
@@ -139,12 +139,46 @@
     </div>
   </div>
 
-  <!-- Optional Firebase Realtime Database Sync + BroadcastChannel/localStorage Fallback -->
+  <!-- Firebase RTDB Connection Settings Modal -->
+  <div id="conn-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-5 z-50">
+    <div class="glass w-full max-w-md p-6 fade-up border-cyan-400/40">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="font-mono-tech text-[10px] font-bold tracking-widest text-cyan-400">SENKRON AYARI</p>
+          <h3 class="text-lg font-bold text-white">Bağlantı Ayarı (Firebase RTDB)</h3>
+        </div>
+        <button onclick="closeConnModal()" class="btn-press font-mono-tech text-xs font-bold px-3 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+          KAPAT
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        Aynı cihazdaki sekmeler <strong>BroadcastChannel + localStorage</strong> ile otomatik senkron olur. Farklı cihazları (TV + Telefon) internet üzerinden bağlamak için isteğe bağlı Firebase Realtime Database URL'sini girebilirsin.
+      </p>
+      <input
+        id="firebase-url-input"
+        type="url"
+        placeholder="https://proje-adi-default-rtdb.firebaseio.com"
+        class="w-full bg-slate-900 border border-slate-700 focus:border-[#00e5ff] outline-none rounded-xl px-3.5 py-3 text-xs font-mono-tech text-white mb-4"
+      />
+      <div id="conn-status-msg" class="text-[11px] font-mono-tech text-slate-400 mb-4"></div>
+      <div class="flex gap-2.5">
+        <button onclick="clearFirebaseUrl()" class="btn-press px-4 py-3 rounded-xl font-mono-tech font-bold text-xs bg-slate-800 text-rose-300 border border-rose-500/35">
+          SIFIRLA
+        </button>
+        <button onclick="saveFirebaseUrl()" class="btn-press flex-1 py-3 rounded-xl font-mono-tech font-extrabold text-xs bg-[#00e5ff] text-[#070b12]">
+          KAYDET &amp; BAĞLAN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Realtime Database Sync + BroadcastChannel/localStorage Fallback -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getDatabase, ref, set, onValue, update } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+    import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
 
     const DEFAULT_NAMES = ['Yusuf', 'Ahmet', 'Mehmet', 'Ali', 'Can', 'Emre', 'Burak', 'Mert'];
+    const FB_STORAGE_KEY = 'rootville_firebase_rtdb_url';
 
     const ROLES = {
       HACKER: {
@@ -153,8 +187,7 @@
         short: 'HACKERSİN',
         intro: 'Takım arkadaşınla birini sistemden düşür.',
         glow: 'glow-hacker',
-        badge: 'bg-[#ff3b5c]/15 text-[#ff3b5c] border-[#ff3b5c]/50',
-        text: 'text-[#ff3b5c]'
+        badge: 'bg-[#ff3b5c]/15 text-[#ff3b5c] border-[#ff3b5c]/50'
       },
       ANTIVIRUS: {
         id: 'ANTIVIRUS',
@@ -162,8 +195,7 @@
         short: 'ANTİVİRÜSSÜN',
         intro: 'Bir oyuncuya kalkan bas (üst üste aynı kişiye basamazsın).',
         glow: 'glow-antivirus',
-        badge: 'bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/50',
-        text: 'text-[#00e5ff]'
+        badge: 'bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/50'
       },
       ANALYST: {
         id: 'ANALYST',
@@ -171,8 +203,7 @@
         short: 'ANALİSTSİN',
         intro: 'Bir oyuncuyu tara ve TEMİZ SİNYAL veya ŞÜPHELİ İMZA gör.',
         glow: 'glow-analyst',
-        badge: 'bg-[#ffb020]/15 text-[#ffb020] border-[#ffb020]/50',
-        text: 'text-[#ffb020]'
+        badge: 'bg-[#ffb020]/15 text-[#ffb020] border-[#ffb020]/50'
       },
       ENGINEER: {
         id: 'ENGINEER',
@@ -180,22 +211,33 @@
         short: 'MÜHENDİSSİN',
         intro: 'Sistemi kontrol et, kısa not bırak ve gündüz Hacker\'ları yakala.',
         glow: 'glow-engineer',
-        badge: 'bg-[#00e676]/15 text-[#00e676] border-[#00e676]/50',
-        text: 'text-[#00e676]'
+        badge: 'bg-[#00e676]/15 text-[#00e676] border-[#00e676]/50'
       }
     };
 
-    // Optional Firebase RTDB setup (gracefully falls back to BroadcastChannel + localStorage)
     let rtdb = null;
     let firebaseReady = false;
-    try {
-      if (typeof window.__FIREBASE_RTDB_CONFIG__ !== 'undefined' && window.__FIREBASE_RTDB_CONFIG__?.databaseURL) {
-        const fbApp = initializeApp(window.__FIREBASE_RTDB_CONFIG__, 'rootville-rtdb');
-        rtdb = getDatabase(fbApp);
-        firebaseReady = true;
-      }
-    } catch (_e) {
+    let firebaseUrl = '';
+
+    function initFirebaseFromUrl(url) {
+      rtdb = null;
       firebaseReady = false;
+      const clean = (url || '').trim().replace(/\/+$/, '');
+      if (!clean) return false;
+      try {
+        const fbApp = initializeApp(
+          { databaseURL: clean },
+          `rootville-rtdb-${Date.now()}`
+        );
+        rtdb = getDatabase(fbApp);
+        firebaseUrl = clean;
+        firebaseReady = true;
+        appState.syncStatus = 'FIREBASE RTDB';
+        return true;
+      } catch (_e) {
+        appState.syncStatus = 'YEREL SENKRON';
+        return false;
+      }
     }
 
     let broadcastChannel = null;
@@ -212,18 +254,23 @@
       mode: null, // null | 'BOARD' | 'PHONE'
       roomCode: '',
       joinInput: '',
-      syncStatus: firebaseReady ? 'FIREBASE RTDB' : 'YEREL SENKRON',
-      localPhoneSetup: false,
+      joinError: '',
+      syncStatus: 'YEREL SENKRON',
       phoneStep: 'SETUP', // SETUP | TURN | ACTION | MORNING | VOTE | VOTE_RESULT | GAME_OVER
       turnQueue: [],
       turnIndex: 0,
       selectedId: null,
       scanResult: null,
       engineerNote: '',
-      voteSelection: null, // playerId or 'PASS'
-      voteSubmittedCount: 0,
+      voteSelection: null,
       room: createDefaultRoom('')
     };
+
+    // Load saved Firebase URL if available
+    try {
+      const savedUrl = localStorage.getItem(FB_STORAGE_KEY);
+      if (savedUrl) initFirebaseFromUrl(savedUrl);
+    } catch (_e) {}
 
     function createDefaultRoom(code) {
       return {
@@ -231,17 +278,17 @@
         phase: 'LOBBY', // LOBBY | NIGHT | MORNING | VOTING | VOTE_REVEAL | GAME_OVER
         round: 1,
         names: [...DEFAULT_NAMES],
-        players: [], // { id, name, role, alive, cause, votes, note }
+        players: [],
         hackerTargetId: null,
         hackerPickedBy: null,
         protectedTargetId: null,
         lastProtectedId: null,
         morningVictimId: null,
         morningSaved: false,
-        secretVotes: {}, // { voterId: targetId | 'PASS' }
+        secretVotes: {},
         votesRevealed: false,
-        voteBanner: null, // { type, title, subtitle, roleLabel }
-        winner: null, // 'HACKERS' | 'ENGINEERS' | null
+        voteBanner: null,
+        winner: null,
         timerSeconds: 90,
         timerRunning: false,
         logs: [],
@@ -250,7 +297,7 @@
     }
 
     // =========================================================================
-    // SYNC LAYER (Firebase RTDB + BroadcastChannel + localStorage fallback)
+    // SYNC LAYER (BroadcastChannel + localStorage + Optional Firebase RTDB)
     // =========================================================================
     function storageKey(code) {
       return `rootville_room_${code}`;
@@ -263,10 +310,8 @@
     function publishRoom(room) {
       if (!room.code) return;
       room.updatedAt = Date.now();
-      const payload = JSON.stringify(room);
-
       try {
-        localStorage.setItem(storageKey(room.code), payload);
+        localStorage.setItem(storageKey(room.code), JSON.stringify(room));
       } catch (_e) {}
 
       if (broadcastChannel) {
@@ -292,7 +337,6 @@
         unsubscribeRoom = null;
       }
 
-      // Load initial local snapshot if present
       try {
         const raw = localStorage.getItem(storageKey(code));
         if (raw) {
@@ -345,12 +389,10 @@
       const prevRound = appState.room.round;
       appState.room = remote;
 
-      // Keep board timer ticking if board is host
       if (appState.mode === 'BOARD') {
         syncBoardTimerInterval();
       }
 
-      // Sync phone controller step with room transitions
       if (appState.mode === 'PHONE') {
         if (remote.phase === 'LOBBY') {
           appState.phoneStep = 'SETUP';
@@ -373,7 +415,7 @@
     }
 
     // =========================================================================
-    // HELPERS & GAME RULES
+    // HELPERS
     // =========================================================================
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({
@@ -443,16 +485,16 @@
       }
     }
 
-    function toggleBoardTimer() {
+    window.toggleBoardTimer = function () {
       const nextRun = !appState.room.timerRunning;
       const nextSec = appState.room.timerSeconds <= 0 ? 90 : appState.room.timerSeconds;
       patchRoom({ timerRunning: nextRun, timerSeconds: nextSec });
       syncBoardTimerInterval();
-    }
+    };
 
-    function addBoardTime(delta) {
+    window.addBoardTime = function (delta) {
       patchRoom({ timerSeconds: Math.max(0, (appState.room.timerSeconds || 0) + delta) });
-    }
+    };
 
     // =========================================================================
     // MODE & ROOM ACTIONS
@@ -463,39 +505,28 @@
       appState.mode = 'BOARD';
       appState.roomCode = code;
       appState.room = room;
+      appState.joinError = '';
       publishRoom(room);
       subscribeRoom(code);
       render();
     };
 
-    window.pickPhoneMode = function () {
-      appState.mode = 'PHONE';
-      appState.joinInput = appState.roomCode || '';
-      render();
-    };
-
-    window.backToLanding = function () {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      if (unsubscribeRoom) {
-        unsubscribeRoom();
-        unsubscribeRoom = null;
-      }
-      appState.mode = null;
-      appState.roomCode = '';
-      render();
-    };
-
     window.updateJoinInput = function (val) {
       appState.joinInput = val.replace(/\D/g, '').slice(0, 4);
+      appState.joinError = '';
     };
 
-    window.joinRoom = function () {
+    window.joinRoomWithCode = function () {
       const code = (appState.joinInput || '').trim();
-      if (code.length !== 4) return;
+      if (code.length !== 4) {
+        appState.joinError = 'Lütfen 4 haneli bir oda kodu gir (Örn: 4821).';
+        render();
+        return;
+      }
+      appState.mode = 'PHONE';
       appState.roomCode = code;
+      appState.joinError = '';
+
       const existing = localStorage.getItem(storageKey(code));
       if (existing) {
         try {
@@ -514,15 +545,31 @@
       render();
     };
 
-    window.quickLocalPassAndPlay = function () {
+    window.startOwnPhoneRoom = function () {
       const code = generateCode();
       const room = createDefaultRoom(code);
       appState.mode = 'PHONE';
       appState.roomCode = code;
       appState.room = room;
+      appState.joinError = '';
       appState.phoneStep = 'SETUP';
       publishRoom(room);
       subscribeRoom(code);
+      render();
+    };
+
+    window.backToLanding = function () {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      appState.mode = null;
+      appState.roomCode = '';
+      appState.joinError = '';
       render();
     };
 
@@ -662,7 +709,6 @@
         return;
       }
 
-      // ENGINEER
       if (appState.engineerNote.trim()) {
         p.note = appState.engineerNote.trim();
         publishRoom(appState.room);
@@ -733,6 +779,8 @@
         logs: [...(appState.room.logs || []), `Gündüz ${appState.room.round}: Oylama başladı.`]
       });
       appState.voteSelection = null;
+      appState.turnQueue = players.filter(p => p.alive).map(p => p.id);
+      appState.turnIndex = 0;
       appState.phoneStep = 'VOTE';
       syncBoardTimerInterval();
       render();
@@ -751,7 +799,6 @@
       const aliveIds = appState.room.players.filter(p => p.alive).map(p => p.id);
       const allVoted = aliveIds.every(id => secretVotes[id] !== undefined);
 
-      // Tally live counts for board bars (kept hidden until reveal)
       const tallies = {};
       aliveIds.forEach(id => { tallies[id] = 0; });
       Object.values(secretVotes).forEach(choice => {
@@ -767,7 +814,6 @@
 
       patchRoom({ secretVotes, players, timerRunning: allVoted ? false : appState.room.timerRunning });
 
-      // Move to next alive voter in pass-and-play queue
       const nextIdx = appState.turnQueue.findIndex((id, idx) => idx > appState.turnIndex && secretVotes[id] === undefined);
       if (nextIdx !== -1) {
         appState.turnIndex = nextIdx;
@@ -878,7 +924,7 @@
     };
 
     window.rematch = function () {
-      startMatch();
+      window.startMatch();
     };
 
     window.resetToLobby = function () {
@@ -913,7 +959,7 @@
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-desc').textContent = desc;
       document.getElementById('confirm-yes').onclick = () => {
-        closeConfirm();
+        window.closeConfirm();
         onYes();
       };
       const m = document.getElementById('confirm-modal');
@@ -928,7 +974,55 @@
     };
 
     window.confirmRevealVotes = function () {
-      openConfirm('Oyları Açıkla', 'Tüm oylar büyük tahtada açıklansın mı?', revealVotesOnBoard);
+      openConfirm('Oyları Açıkla', 'Tüm oylar büyük tahtada açıklansın mı?', window.revealVotesOnBoard);
+    };
+
+    window.openConnModal = function () {
+      const inp = document.getElementById('firebase-url-input');
+      const msg = document.getElementById('conn-status-msg');
+      inp.value = firebaseUrl || '';
+      msg.textContent = firebaseReady
+        ? `Aktif bağlantı: ${firebaseUrl}`
+        : 'Durum: Yerel senkron (BroadcastChannel + localStorage)';
+      const m = document.getElementById('conn-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeConnModal = function () {
+      const m = document.getElementById('conn-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.saveFirebaseUrl = function () {
+      const val = (document.getElementById('firebase-url-input').value || '').trim();
+      const msg = document.getElementById('conn-status-msg');
+      if (!val) {
+        window.clearFirebaseUrl();
+        return;
+      }
+      const ok = initFirebaseFromUrl(val);
+      if (ok) {
+        try { localStorage.setItem(FB_STORAGE_KEY, firebaseUrl); } catch (_e) {}
+        msg.textContent = 'Firebase RTDB bağlantısı kuruldu!';
+        if (appState.roomCode) subscribeRoom(appState.roomCode);
+        render();
+        setTimeout(() => window.closeConnModal(), 600);
+      } else {
+        msg.textContent = 'Geçersiz URL. Örn: https://proje-default-rtdb.firebaseio.com';
+      }
+    };
+
+    window.clearFirebaseUrl = function () {
+      try { localStorage.removeItem(FB_STORAGE_KEY); } catch (_e) {}
+      rtdb = null;
+      firebaseUrl = '';
+      firebaseReady = false;
+      appState.syncStatus = 'YEREL SENKRON';
+      document.getElementById('firebase-url-input').value = '';
+      document.getElementById('conn-status-msg').textContent = 'Sıfırlandı: Yerel senkron aktif.';
+      render();
     };
 
     // =========================================================================
@@ -949,35 +1043,76 @@
 
     function renderLanding() {
       return `
-        <div class="flex-1 flex items-center justify-center p-5">
-          <div class="w-full max-w-md fade-up flex flex-col gap-5">
+        <div class="relative flex-1 flex items-center justify-center p-4 sm:p-6">
+          <!-- Top-Right Connection Settings Button -->
+          <button onclick="openConnModal()" class="btn-press fixed top-4 right-4 z-30 font-mono-tech text-[11px] font-bold px-3.5 py-2 rounded-xl glass border-cyan-400/35 text-cyan-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${firebaseReady ? 'bg-[#00e676]' : 'bg-amber-400'} pulse-dot"></span>
+            Bağlantı Ayarı
+          </button>
+
+          <div class="w-full max-w-2xl fade-up flex flex-col gap-6 pt-10 sm:pt-0">
+            <!-- Header -->
             <div class="text-center">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 mb-3">
                 <span class="w-2 h-2 rounded-full bg-[#00e676] pulse-dot"></span>
                 <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-300">${appState.syncStatus}</span>
               </div>
-              <h1 class="text-5xl font-extrabold tracking-tight text-white">ROOT<span class="text-[#00e5ff]">VILLE</span></h1>
-              <p class="text-slate-400 text-sm mt-1.5">Büyük tahta + telefon senkronlu sosyal çıkarım oyunu</p>
+              <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white">ROOT<span class="text-[#00e5ff]">VILLE</span></h1>
+              <p class="text-slate-400 text-sm mt-2">Siber güvenlik temalı tahta &amp; telefon senkronlu Vampir Köylü</p>
             </div>
 
-            <div class="grid grid-cols-1 gap-3.5">
-              <button onclick="pickBoardMode()" class="btn-press glass glow-antivirus p-5 text-left flex items-center justify-between gap-4">
+            <!-- Two Main Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+              <!-- Card 1: TAHTA / TV EKRANI -->
+              <button onclick="pickBoardMode()" class="btn-press glass glow-antivirus p-6 text-left flex flex-col justify-between gap-5">
                 <div>
-                  <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e5ff]">BÜYÜK EKRAN</span>
-                  <h2 class="text-xl font-bold text-white mt-0.5">TAHTA / TV EKRANI</h2>
-                  <p class="text-xs text-slate-400 mt-1">4 haneli oda kodu aç, ölenleri ve canlı oy çubuklarını göster.</p>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e5ff]">BÜYÜK EKRAN</span>
+                    <span class="font-mono-tech text-2xl text-[#00e5ff]">◫</span>
+                  </div>
+                  <h2 class="text-2xl font-extrabold text-white">TAHTA / TV EKRANI</h2>
+                  <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Rastgele 4 haneli oda kodu üretir (ör. 4821). 2×4 oyuncu gridini, ölenleri, canlı oy çubuklarını ve son olay banner'ını gösterir.
+                  </p>
                 </div>
-                <span class="font-mono-tech text-2xl text-[#00e5ff]">◫</span>
+                <div class="w-full py-3.5 rounded-xl font-mono-tech font-extrabold text-sm text-center bg-[#00e5ff] text-[#070b12]">
+                  YENİ TAHTA AÇ →
+                </div>
               </button>
 
-              <button onclick="pickPhoneMode()" class="btn-press glass glow-engineer p-5 text-left flex items-center justify-between gap-4">
+              <!-- Card 2: TELEFON KONTROLCÜ (Direct 4-digit Room Code Input) -->
+              <div class="glass glow-engineer p-6 flex flex-col justify-between gap-4">
                 <div>
-                  <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e676]">PASS &amp; PLAY</span>
-                  <h2 class="text-xl font-bold text-white mt-0.5">TELEFON KONTROLCÜ</h2>
-                  <p class="text-xs text-slate-400 mt-1">4 haneli kodla odaya gir, gece rollerini ve gizli oyları yönet.</p>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e676]">PASS &amp; PLAY</span>
+                    <span class="font-mono-tech text-2xl text-[#00e676]">⌘</span>
+                  </div>
+                  <h2 class="text-2xl font-extrabold text-white">TELEFON KONTROLCÜ</h2>
+                  <p class="text-xs text-slate-400 mt-1">Tahtadaki 4 haneli oda kodunu girip hemen bağlan.</p>
                 </div>
-                <span class="font-mono-tech text-2xl text-[#00e676]">⌘</span>
-              </button>
+
+                <div class="space-y-2.5">
+                  <input
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="4"
+                    value="${escapeHtml(appState.joinInput)}"
+                    oninput="updateJoinInput(this.value)"
+                    onkeydown="if(event.key==='Enter') joinRoomWithCode()"
+                    placeholder="KODU GİR (Örn: 4821)"
+                    class="w-full text-center font-mono-tech text-xl font-extrabold tracking-[0.2em] bg-slate-950/90 border-2 border-[#00e676]/55 focus:border-[#00e676] rounded-xl py-3.5 text-white placeholder:text-slate-500 placeholder:text-xs placeholder:tracking-normal outline-none"
+                  />
+                  ${appState.joinError ? `<p class="font-mono-tech text-[11px] text-[#ff3b5c] text-center">${escapeHtml(appState.joinError)}</p>` : ''}
+
+                  <button onclick="joinRoomWithCode()" class="btn-press w-full py-3.5 rounded-xl font-mono-tech font-extrabold text-sm bg-[#00e676] text-[#052e16]">
+                    KODLA KATIL
+                  </button>
+
+                  <button onclick="startOwnPhoneRoom()" class="btn-press w-full py-2.5 rounded-xl font-mono-tech font-bold text-xs bg-slate-800/90 text-slate-200 border border-slate-700">
+                    Kendi Odamı Başlat
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1003,7 +1138,6 @@
 
       return `
         <div class="flex-1 flex flex-col p-4 md:p-6 gap-4 max-w-6xl w-full mx-auto fade-up">
-          <!-- Board Top Bar -->
           <header class="glass px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
               <span class="w-3 h-3 rounded-full pulse-dot ${room.phase === 'NIGHT' ? 'bg-[#ff3b5c]' : 'bg-[#00e676]'}"></span>
@@ -1013,7 +1147,7 @@
               </span>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3 flex-wrap">
               ${room.phase === 'VOTING' ? `
                 <div class="flex items-center gap-2">
                   <span class="font-mono-tech text-2xl md:text-3xl font-extrabold ${room.timerSeconds <= 15 ? 'text-[#ff3b5c]' : 'text-[#00e5ff]'}">
@@ -1033,6 +1167,9 @@
                 <span class="font-mono-tech text-lg font-extrabold tracking-widest text-white">${room.code}</span>
               </div>
 
+              <button onclick="openConnModal()" class="btn-press font-mono-tech text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 text-cyan-300 border border-cyan-400/35">
+                Bağlantı Ayarı
+              </button>
               <button onclick="openLogModal()" class="btn-press font-mono-tech text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">
                 LOG
               </button>
@@ -1043,14 +1180,13 @@
           </header>
 
           ${isLobby ? `
-            <!-- Lobby Waiting Screen with Big Room Code & QR -->
             <div class="flex-1 glass p-8 flex flex-col md:flex-row items-center justify-center gap-8 text-center md:text-left">
               <img src="${getQrSvgUrl(room.code)}" alt="Oda QR" class="w-40 h-40 rounded-2xl border border-cyan-400/40 bg-[#070b12] p-2" />
               <div class="space-y-3 max-w-md">
-                <p class="font-mono-tech text-xs font-bold tracking-widest text-[#00e5ff]">TELEFONDAN BAĞLAN</p>
+                <p class="font-mono-tech text-xs font-bold tracking-widest text-[#00e5ff]">TELEFONDAN KODLA KATIL</p>
                 <div class="font-mono-tech text-6xl font-extrabold tracking-[0.22em] text-white">${room.code}</div>
                 <p class="text-sm text-slate-300">
-                  Elden ele gezen telefonda <strong>TELEFON KONTROLCÜ</strong> modunu aç ve bu kodu gir. İsimleri telefonda düzenleyip oyunu başlatabilirsin.
+                  Telefonda açılış ekranındaki <strong>TELEFON KONTROLCÜ</strong> kutusuna bu kodu girip <strong>KODLA KATIL</strong> butonuna bas.
                 </p>
                 <div class="flex flex-wrap gap-2 pt-2 justify-center md:justify-start">
                   ${room.names.map(n => `<span class="font-mono-tech text-xs px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${escapeHtml(n)}</span>`).join('')}
@@ -1058,7 +1194,6 @@
               </div>
             </div>
           ` : isGameOver ? `
-            <!-- Game Over Board -->
             <div class="flex-1 flex flex-col gap-4">
               <div class="glass p-6 text-center ${room.winner === 'HACKERS' ? 'glow-hacker' : 'glow-engineer'}">
                 <p class="font-mono-tech text-xs font-bold tracking-widest ${room.winner === 'HACKERS' ? 'text-[#ff3b5c]' : 'text-[#00e676]'}">
@@ -1090,14 +1225,13 @@
               </div>
             </div>
           ` : `
-            <!-- Main 2x4 Player Grid -->
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 flex-1 content-start">
               ${players.map(p => {
                 const showVotes = room.votesRevealed || room.phase === 'VOTE_REVEAL';
                 const pct = showVotes ? Math.round(((p.votes || 0) / maxVotes) * 100) : 0;
                 const isVictim = room.phase === 'MORNING' && room.morningVictimId === p.id;
                 return `
-                  <div class="glass p-4 flex flex-col justify-between min-h-[142px] transition-all ${
+                  <div class="glass p-4 flex flex-col justify-between min-h-[144px] transition-all ${
                     !p.alive
                       ? 'opacity-55 border-slate-800 bg-slate-950/70'
                       : isVictim
@@ -1139,7 +1273,6 @@
               }).join('')}
             </div>
 
-            <!-- Bottom Result / Broadcast Banner -->
             ${room.phase === 'MORNING' ? `
               <div class="glass p-5 flex flex-wrap items-center justify-between gap-4 ${room.morningSaved ? 'glow-antivirus' : 'glow-hacker'}">
                 <div>
@@ -1183,35 +1316,6 @@
     function renderPhone() {
       const room = appState.room;
 
-      // Join Room screen if not yet matched to a 4-digit code
-      if (!room.code) {
-        return `
-          <div class="flex-1 flex items-center justify-center p-4">
-            <div class="w-full max-w-md glass p-6 fade-up space-y-4">
-              <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-extrabold text-white">TELEFON KONTROLCÜ</h1>
-                <button onclick="backToLanding()" class="font-mono-tech text-xs text-slate-400">GERİ</button>
-              </div>
-              <p class="text-xs text-slate-400">Büyük tahtadaki 4 haneli oda kodunu gir veya tek cihazda hızlı başlat.</p>
-              <input
-                type="tel"
-                maxlength="4"
-                value="${escapeHtml(appState.joinInput)}"
-                oninput="updateJoinInput(this.value)"
-                placeholder="0000"
-                class="w-full text-center font-mono-tech text-4xl font-extrabold tracking-[0.35em] bg-slate-900 border border-cyan-400/50 rounded-2xl py-4 text-white outline-none"
-              />
-              <button onclick="joinRoom()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e5ff] text-[#070b12]">
-                ODAYA KATIL
-              </button>
-              <button onclick="quickLocalPassAndPlay()" class="btn-press w-full py-3 rounded-2xl font-mono-tech font-bold text-xs bg-slate-800 text-slate-200 border border-slate-700">
-                HIZLI YEREL BAŞLAT (KODSUZ)
-              </button>
-            </div>
-          </div>
-        `;
-      }
-
       const topBar = `
         <header class="w-full max-w-md mx-auto px-4 pt-3 pb-2">
           <div class="glass px-3.5 py-2.5 flex items-center justify-between rounded-2xl">
@@ -1220,9 +1324,9 @@
               <span class="font-mono-tech text-xs font-bold text-white">ODA ${room.code}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="font-mono-tech text-[11px] text-slate-300">${room.phase}</span>
+              <button onclick="openConnModal()" class="font-mono-tech text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-cyan-400/30">AYAR</button>
               <button onclick="openLogModal()" class="font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">LOG</button>
-              <button onclick="backToLanding()" class="font-mono-tech text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-400">× </button>
+              <button onclick="backToLanding()" class="font-mono-tech text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-400">×</button>
             </div>
           </div>
         </header>
@@ -1344,7 +1448,6 @@
           </div>
         `;
       } else {
-        // NIGHT ACTION
         const p = room.players[appState.turnQueue[appState.turnIndex]];
         const role = ROLES[p.role];
 
