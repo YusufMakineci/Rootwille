@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROOTVILLE // Tahta &amp; Telefon Senkron</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: rgba(13, 20, 35, 0.88);
+      --hacker: #ff3b5c;
+      --antivirus: #00e5ff;
+      --analyst: #ffb020;
+      --engineer: #00e676;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.08), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(255, 59, 92, 0.06), transparent 50%);
+      background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 1.25rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .glow-hacker {
+      border-color: rgba(255, 59, 92, 0.6);
+      box-shadow: 0 0 24px rgba(255, 59, 92, 0.2), inset 0 0 12px rgba(255, 59, 92, 0.08);
+    }
+    .glow-antivirus {
+      border-color: rgba(0, 229, 255, 0.6);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.2), inset 0 0 12px rgba(0, 229, 255, 0.08);
+    }
+    .glow-analyst {
+      border-color: rgba(255, 176, 32, 0.6);
+      box-shadow: 0 0 24px rgba(255, 176, 32, 0.2), inset 0 0 12px rgba(255, 176, 32, 0.08);
+    }
+    .glow-engineer {
+      border-color: rgba(0, 230, 118, 0.55);
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.18), inset 0 0 12px rgba(0, 230, 118, 0.08);
+    }
+
+    .btn-press {
+      transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .fade-up {
+      animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pulse-dot {
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .vote-bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col">
+
+  <!-- Main Container -->
+  <div id="app" class="flex-1 flex flex-col w-full"></div>
+
+  <!-- Log Drawer Modal -->
+  <div id="log-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4 z-50">
+    <div class="glass w-full max-w-lg p-5 fade-up border-cyan-400/35">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <h3 class="font-mono-tech font-bold text-sm tracking-wider text-cyan-300">SİSTEM LOGU</h3>
+        </div>
+        <button onclick="closeLogModal()" class="btn-press font-mono-tech text-xs font-bold px-3 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+          KAPAT
+        </button>
+      </div>
+      <div id="log-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden items-center justify-center p-5 z-50">
+    <div class="glass w-full max-w-xs p-6 text-center fade-up border-rose-500/45">
+      <p class="font-mono-tech text-[11px] font-bold tracking-widest text-rose-400 mb-1">ONAY GEREKLİ</p>
+      <h3 id="confirm-title" class="text-xl font-bold text-white mb-2">Emin misin?</h3>
+      <p id="confirm-desc" class="text-sm text-slate-300 mb-6"></p>
+      <div class="flex gap-2.5">
+        <button onclick="closeConfirm()" class="btn-press flex-1 py-3 rounded-xl font-bold text-sm bg-slate-800 text-slate-200 border border-slate-700">
+          VAZGEÇ
+        </button>
+        <button id="confirm-yes" class="btn-press flex-1 py-3 rounded-xl font-bold text-sm bg-[#ff3b5c] text-white">
+          ONAYLA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Firebase Realtime Database Sync + BroadcastChannel/localStorage Fallback -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getDatabase, ref, set, onValue, update } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js';
+
+    const DEFAULT_NAMES = ['Yusuf', 'Ahmet', 'Mehmet', 'Ali', 'Can', 'Emre', 'Burak', 'Mert'];
+
+    const ROLES = {
+      HACKER: {
+        id: 'HACKER',
+        label: 'HACKER',
+        short: 'HACKERSİN',
+        intro: 'Takım arkadaşınla birini sistemden düşür.',
+        glow: 'glow-hacker',
+        badge: 'bg-[#ff3b5c]/15 text-[#ff3b5c] border-[#ff3b5c]/50',
+        text: 'text-[#ff3b5c]'
+      },
+      ANTIVIRUS: {
+        id: 'ANTIVIRUS',
+        label: 'ANTİVİRÜS',
+        short: 'ANTİVİRÜSSÜN',
+        intro: 'Bir oyuncuya kalkan bas (üst üste aynı kişiye basamazsın).',
+        glow: 'glow-antivirus',
+        badge: 'bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/50',
+        text: 'text-[#00e5ff]'
+      },
+      ANALYST: {
+        id: 'ANALYST',
+        label: 'ANALİST',
+        short: 'ANALİSTSİN',
+        intro: 'Bir oyuncuyu tara ve TEMİZ SİNYAL veya ŞÜPHELİ İMZA gör.',
+        glow: 'glow-analyst',
+        badge: 'bg-[#ffb020]/15 text-[#ffb020] border-[#ffb020]/50',
+        text: 'text-[#ffb020]'
+      },
+      ENGINEER: {
+        id: 'ENGINEER',
+        label: 'MÜHENDİS',
+        short: 'MÜHENDİSSİN',
+        intro: 'Sistemi kontrol et, kısa not bırak ve gündüz Hacker\'ları yakala.',
+        glow: 'glow-engineer',
+        badge: 'bg-[#00e676]/15 text-[#00e676] border-[#00e676]/50',
+        text: 'text-[#00e676]'
+      }
+    };
+
+    // Optional Firebase RTDB setup (gracefully falls back to BroadcastChannel + localStorage)
+    let rtdb = null;
+    let firebaseReady = false;
+    try {
+      if (typeof window.__FIREBASE_RTDB_CONFIG__ !== 'undefined' && window.__FIREBASE_RTDB_CONFIG__?.databaseURL) {
+        const fbApp = initializeApp(window.__FIREBASE_RTDB_CONFIG__, 'rootville-rtdb');
+        rtdb = getDatabase(fbApp);
+        firebaseReady = true;
+      }
+    } catch (_e) {
+      firebaseReady = false;
+    }
+
+    let broadcastChannel = null;
+    try {
+      broadcastChannel = new BroadcastChannel('rootville_room_sync_v1');
+    } catch (_e) {
+      broadcastChannel = null;
+    }
+
+    let timerInterval = null;
+    let unsubscribeRoom = null;
+
+    const appState = {
+      mode: null, // null | 'BOARD' | 'PHONE'
+      roomCode: '',
+      joinInput: '',
+      syncStatus: firebaseReady ? 'FIREBASE RTDB' : 'YEREL SENKRON',
+      localPhoneSetup: false,
+      phoneStep: 'SETUP', // SETUP | TURN | ACTION | MORNING | VOTE | VOTE_RESULT | GAME_OVER
+      turnQueue: [],
+      turnIndex: 0,
+      selectedId: null,
+      scanResult: null,
+      engineerNote: '',
+      voteSelection: null, // playerId or 'PASS'
+      voteSubmittedCount: 0,
+      room: createDefaultRoom('')
+    };
+
+    function createDefaultRoom(code) {
+      return {
+        code,
+        phase: 'LOBBY', // LOBBY | NIGHT | MORNING | VOTING | VOTE_REVEAL | GAME_OVER
+        round: 1,
+        names: [...DEFAULT_NAMES],
+        players: [], // { id, name, role, alive, cause, votes, note }
+        hackerTargetId: null,
+        hackerPickedBy: null,
+        protectedTargetId: null,
+        lastProtectedId: null,
+        morningVictimId: null,
+        morningSaved: false,
+        secretVotes: {}, // { voterId: targetId | 'PASS' }
+        votesRevealed: false,
+        voteBanner: null, // { type, title, subtitle, roleLabel }
+        winner: null, // 'HACKERS' | 'ENGINEERS' | null
+        timerSeconds: 90,
+        timerRunning: false,
+        logs: [],
+        updatedAt: Date.now()
+      };
+    }
+
+    // =========================================================================
+    // SYNC LAYER (Firebase RTDB + BroadcastChannel + localStorage fallback)
+    // =========================================================================
+    function storageKey(code) {
+      return `rootville_room_${code}`;
+    }
+
+    function generateCode() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function publishRoom(room) {
+      if (!room.code) return;
+      room.updatedAt = Date.now();
+      const payload = JSON.stringify(room);
+
+      try {
+        localStorage.setItem(storageKey(room.code), payload);
+      } catch (_e) {}
+
+      if (broadcastChannel) {
+        try {
+          broadcastChannel.postMessage({ code: room.code, room });
+        } catch (_e) {}
+      }
+
+      if (firebaseReady && rtdb) {
+        set(ref(rtdb, `rooms/${room.code}`), room).catch(() => {});
+      }
+    }
+
+    function patchRoom(partial) {
+      appState.room = { ...appState.room, ...partial };
+      publishRoom(appState.room);
+      render();
+    }
+
+    function subscribeRoom(code) {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+
+      // Load initial local snapshot if present
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.code === code) {
+            appState.room = parsed;
+          }
+        }
+      } catch (_e) {}
+
+      const onBcMessage = (event) => {
+        const data = event.data;
+        if (data && data.code === code && data.room) {
+          applyRemoteRoom(data.room);
+        }
+      };
+
+      const onStorage = (event) => {
+        if (event.key === storageKey(code) && event.newValue) {
+          try {
+            const parsed = JSON.parse(event.newValue);
+            if (parsed && parsed.code === code) applyRemoteRoom(parsed);
+          } catch (_e) {}
+        }
+      };
+
+      if (broadcastChannel) broadcastChannel.addEventListener('message', onBcMessage);
+      window.addEventListener('storage', onStorage);
+
+      let fbUnsub = null;
+      if (firebaseReady && rtdb) {
+        const roomRef = ref(rtdb, `rooms/${code}`);
+        fbUnsub = onValue(roomRef, (snap) => {
+          const val = snap.val();
+          if (val && val.code === code) {
+            applyRemoteRoom(val);
+          }
+        });
+      }
+
+      unsubscribeRoom = () => {
+        if (broadcastChannel) broadcastChannel.removeEventListener('message', onBcMessage);
+        window.removeEventListener('storage', onStorage);
+        if (fbUnsub) fbUnsub();
+      };
+    }
+
+    function applyRemoteRoom(remote) {
+      const prevPhase = appState.room.phase;
+      const prevRound = appState.room.round;
+      appState.room = remote;
+
+      // Keep board timer ticking if board is host
+      if (appState.mode === 'BOARD') {
+        syncBoardTimerInterval();
+      }
+
+      // Sync phone controller step with room transitions
+      if (appState.mode === 'PHONE') {
+        if (remote.phase === 'LOBBY') {
+          appState.phoneStep = 'SETUP';
+        } else if (remote.phase === 'NIGHT' && (prevPhase !== 'NIGHT' || prevRound !== remote.round)) {
+          rebuildTurnQueue();
+          appState.phoneStep = 'TURN';
+        } else if (remote.phase === 'MORNING' && prevPhase !== 'MORNING') {
+          appState.phoneStep = 'MORNING';
+        } else if (remote.phase === 'VOTING' && prevPhase !== 'VOTING') {
+          appState.voteSelection = null;
+          appState.phoneStep = 'VOTE';
+        } else if (remote.phase === 'VOTE_REVEAL' && prevPhase !== 'VOTE_REVEAL') {
+          appState.phoneStep = 'VOTE_RESULT';
+        } else if (remote.phase === 'GAME_OVER') {
+          appState.phoneStep = 'GAME_OVER';
+        }
+      }
+
+      render();
+    }
+
+    // =========================================================================
+    // HELPERS & GAME RULES
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getDistribution(count) {
+      let hackers = 2;
+      if (count <= 5) hackers = 1;
+      else if (count >= 10) hackers = 3;
+      const antivirus = 1;
+      const analyst = 1;
+      const engineers = Math.max(1, count - hackers - antivirus - analyst);
+      return { hackers, antivirus, analyst, engineers };
+    }
+
+    function getQrSvgUrl(text) {
+      const encoded = encodeURIComponent(`ROOTVILLE:${text}`);
+      return `https://api.qrserver.com/v1/create-qr-code/?size=160x160&bgcolor=070b12&color=00e5ff&data=${encoded}`;
+    }
+
+    function checkWinner(players) {
+      const aliveHackers = players.filter(p => p.alive && p.role === 'HACKER').length;
+      const aliveOthers = players.filter(p => p.alive && p.role !== 'HACKER').length;
+      if (aliveHackers === 0) return 'ENGINEERS';
+      if (aliveHackers >= aliveOthers) return 'HACKERS';
+      return null;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    // =========================================================================
+    // BOARD TIMER
+    // =========================================================================
+    function syncBoardTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (appState.mode === 'BOARD' && appState.room.timerRunning && appState.room.phase === 'VOTING') {
+        timerInterval = setInterval(() => {
+          if (appState.room.timerSeconds > 0) {
+            appState.room.timerSeconds -= 1;
+            publishRoom(appState.room);
+            render();
+          } else {
+            appState.room.timerRunning = false;
+            publishRoom(appState.room);
+            render();
+          }
+        }, 1000);
+      }
+    }
+
+    function toggleBoardTimer() {
+      const nextRun = !appState.room.timerRunning;
+      const nextSec = appState.room.timerSeconds <= 0 ? 90 : appState.room.timerSeconds;
+      patchRoom({ timerRunning: nextRun, timerSeconds: nextSec });
+      syncBoardTimerInterval();
+    }
+
+    function addBoardTime(delta) {
+      patchRoom({ timerSeconds: Math.max(0, (appState.room.timerSeconds || 0) + delta) });
+    }
+
+    // =========================================================================
+    // MODE & ROOM ACTIONS
+    // =========================================================================
+    window.pickBoardMode = function () {
+      const code = generateCode();
+      const room = createDefaultRoom(code);
+      appState.mode = 'BOARD';
+      appState.roomCode = code;
+      appState.room = room;
+      publishRoom(room);
+      subscribeRoom(code);
+      render();
+    };
+
+    window.pickPhoneMode = function () {
+      appState.mode = 'PHONE';
+      appState.joinInput = appState.roomCode || '';
+      render();
+    };
+
+    window.backToLanding = function () {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      appState.mode = null;
+      appState.roomCode = '';
+      render();
+    };
+
+    window.updateJoinInput = function (val) {
+      appState.joinInput = val.replace(/\D/g, '').slice(0, 4);
+    };
+
+    window.joinRoom = function () {
+      const code = (appState.joinInput || '').trim();
+      if (code.length !== 4) return;
+      appState.roomCode = code;
+      const existing = localStorage.getItem(storageKey(code));
+      if (existing) {
+        try {
+          appState.room = JSON.parse(existing);
+        } catch (_e) {
+          appState.room = createDefaultRoom(code);
+        }
+      } else {
+        const room = createDefaultRoom(code);
+        appState.room = room;
+        publishRoom(room);
+      }
+      subscribeRoom(code);
+      appState.phoneStep = appState.room.phase === 'LOBBY' ? 'SETUP' : 'TURN';
+      rebuildTurnQueue();
+      render();
+    };
+
+    window.quickLocalPassAndPlay = function () {
+      const code = generateCode();
+      const room = createDefaultRoom(code);
+      appState.mode = 'PHONE';
+      appState.roomCode = code;
+      appState.room = room;
+      appState.phoneStep = 'SETUP';
+      publishRoom(room);
+      subscribeRoom(code);
+      render();
+    };
+
+    // =========================================================================
+    // SETUP & GAME START
+    // =========================================================================
+    window.updateName = function (i, val) {
+      const names = [...appState.room.names];
+      names[i] = val;
+      appState.room.names = names;
+      publishRoom(appState.room);
+    };
+
+    window.addPlayerName = function () {
+      if (appState.room.names.length >= 12) return;
+      const names = [...appState.room.names, `Oyuncu ${appState.room.names.length + 1}`];
+      patchRoom({ names });
+    };
+
+    window.removePlayerName = function (i) {
+      if (appState.room.names.length <= 5) return;
+      const names = appState.room.names.filter((_, idx) => idx !== i);
+      patchRoom({ names });
+    };
+
+    window.startMatch = function () {
+      const cleaned = appState.room.names.map((n, i) => (n || '').trim() || `Oyuncu ${i + 1}`);
+      const dist = getDistribution(cleaned.length);
+      let deck = [];
+      for (let i = 0; i < dist.hackers; i++) deck.push('HACKER');
+      for (let i = 0; i < dist.antivirus; i++) deck.push('ANTIVIRUS');
+      for (let i = 0; i < dist.analyst; i++) deck.push('ANALYST');
+      for (let i = 0; i < dist.engineers; i++) deck.push('ENGINEER');
+      deck = shuffle(deck);
+
+      const players = cleaned.map((name, id) => ({
+        id,
+        name,
+        role: deck[id],
+        alive: true,
+        cause: '',
+        votes: 0,
+        note: ''
+      }));
+
+      const nextRoom = {
+        ...appState.room,
+        names: cleaned,
+        players,
+        phase: 'NIGHT',
+        round: 1,
+        hackerTargetId: null,
+        hackerPickedBy: null,
+        protectedTargetId: null,
+        lastProtectedId: null,
+        morningVictimId: null,
+        morningSaved: false,
+        secretVotes: {},
+        votesRevealed: false,
+        voteBanner: null,
+        winner: null,
+        timerSeconds: 90,
+        timerRunning: false,
+        logs: [`Gece 1 başladı. Ağda ${players.length} cihaz aktif.`]
+      };
+
+      publishRoom(nextRoom);
+      rebuildTurnQueue();
+      appState.phoneStep = 'TURN';
+      render();
+    };
+
+    // =========================================================================
+    // PHONE PASS-AND-PLAY FLOW
+    // =========================================================================
+    function rebuildTurnQueue() {
+      appState.turnQueue = (appState.room.players || []).filter(p => p.alive).map(p => p.id);
+      appState.turnIndex = 0;
+      appState.selectedId = null;
+      appState.scanResult = null;
+      appState.engineerNote = '';
+    }
+
+    window.openRoleAction = function () {
+      const p = appState.room.players[appState.turnQueue[appState.turnIndex]];
+      if (!p) return;
+      if (p.role === 'HACKER' && appState.room.hackerTargetId !== null) {
+        appState.selectedId = appState.room.hackerTargetId;
+      } else {
+        appState.selectedId = null;
+      }
+      appState.scanResult = null;
+      appState.engineerNote = p.note || '';
+      appState.phoneStep = 'ACTION';
+      render();
+    };
+
+    window.selectNightTarget = function (id) {
+      if (appState.scanResult) return;
+      appState.selectedId = id;
+      render();
+    };
+
+    window.updateEngineerNote = function (val) {
+      appState.engineerNote = val;
+    };
+
+    window.submitNightAction = function () {
+      const p = appState.room.players[appState.turnQueue[appState.turnIndex]];
+      if (!p) return;
+
+      if (p.role === 'HACKER') {
+        if (appState.selectedId === null) return;
+        appState.room.hackerTargetId = appState.selectedId;
+        appState.room.hackerPickedBy = p.name;
+        publishRoom(appState.room);
+        advanceTurn();
+        return;
+      }
+
+      if (p.role === 'ANTIVIRUS') {
+        if (appState.selectedId === null) return;
+        appState.room.protectedTargetId = appState.selectedId;
+        publishRoom(appState.room);
+        advanceTurn();
+        return;
+      }
+
+      if (p.role === 'ANALYST') {
+        if (appState.selectedId === null) return;
+        const target = appState.room.players[appState.selectedId];
+        appState.scanResult = {
+          targetName: target.name,
+          isHacker: target.role === 'HACKER'
+        };
+        render();
+        return;
+      }
+
+      // ENGINEER
+      if (appState.engineerNote.trim()) {
+        p.note = appState.engineerNote.trim();
+        publishRoom(appState.room);
+      }
+      advanceTurn();
+    };
+
+    window.advanceTurn = function () {
+      if (appState.turnIndex < appState.turnQueue.length - 1) {
+        appState.turnIndex += 1;
+        appState.selectedId = null;
+        appState.scanResult = null;
+        appState.engineerNote = '';
+        appState.phoneStep = 'TURN';
+        render();
+      } else {
+        resolveMorning();
+      }
+    };
+
+    function resolveMorning() {
+      const room = { ...appState.room };
+      const players = room.players.map(pl => ({ ...pl }));
+      const logs = [...(room.logs || [])];
+
+      room.lastProtectedId = room.protectedTargetId;
+      let victimId = null;
+      let saved = false;
+
+      if (room.hackerTargetId !== null && room.hackerTargetId !== room.protectedTargetId) {
+        const victim = players[room.hackerTargetId];
+        if (victim) {
+          victim.alive = false;
+          victim.cause = `Gece ${room.round} Hacklendi`;
+          victimId = victim.id;
+          logs.push(`Gece ${room.round}: ${victim.name} hacklendi (OFFLINE).`);
+        }
+      } else {
+        saved = true;
+        logs.push(`Gece ${room.round}: Antivirüs saldırıyı engelledi.`);
+      }
+
+      const winner = checkWinner(players);
+
+      patchRoom({
+        players,
+        morningVictimId: victimId,
+        morningSaved: saved,
+        phase: winner ? 'GAME_OVER' : 'MORNING',
+        winner,
+        logs
+      });
+
+      appState.phoneStep = winner ? 'GAME_OVER' : 'MORNING';
+      render();
+    }
+
+    window.startVotingFromMorning = function () {
+      const players = appState.room.players.map(p => ({ ...p, votes: 0 }));
+      patchRoom({
+        players,
+        phase: 'VOTING',
+        secretVotes: {},
+        votesRevealed: false,
+        voteBanner: null,
+        timerSeconds: 90,
+        timerRunning: true,
+        logs: [...(appState.room.logs || []), `Gündüz ${appState.room.round}: Oylama başladı.`]
+      });
+      appState.voteSelection = null;
+      appState.phoneStep = 'VOTE';
+      syncBoardTimerInterval();
+      render();
+    };
+
+    window.selectVoteTarget = function (val) {
+      appState.voteSelection = val;
+      render();
+    };
+
+    window.submitSecretVote = function () {
+      const voter = appState.room.players[appState.turnQueue[appState.turnIndex]];
+      if (!voter || appState.voteSelection === null) return;
+
+      const secretVotes = { ...(appState.room.secretVotes || {}), [voter.id]: appState.voteSelection };
+      const aliveIds = appState.room.players.filter(p => p.alive).map(p => p.id);
+      const allVoted = aliveIds.every(id => secretVotes[id] !== undefined);
+
+      // Tally live counts for board bars (kept hidden until reveal)
+      const tallies = {};
+      aliveIds.forEach(id => { tallies[id] = 0; });
+      Object.values(secretVotes).forEach(choice => {
+        if (choice !== 'PASS' && tallies[choice] !== undefined) {
+          tallies[choice] += 1;
+        }
+      });
+
+      const players = appState.room.players.map(p => ({
+        ...p,
+        votes: tallies[p.id] || 0
+      }));
+
+      patchRoom({ secretVotes, players, timerRunning: allVoted ? false : appState.room.timerRunning });
+
+      // Move to next alive voter in pass-and-play queue
+      const nextIdx = appState.turnQueue.findIndex((id, idx) => idx > appState.turnIndex && secretVotes[id] === undefined);
+      if (nextIdx !== -1) {
+        appState.turnIndex = nextIdx;
+        appState.voteSelection = null;
+        appState.phoneStep = 'TURN';
+      } else {
+        appState.voteSelection = null;
+        appState.phoneStep = 'VOTE_RESULT';
+      }
+      render();
+    };
+
+    window.revealVotesOnBoard = function () {
+      const room = { ...appState.room };
+      const players = room.players.map(p => ({ ...p }));
+      const alive = players.filter(p => p.alive);
+      const votesMap = room.secretVotes || {};
+
+      const counts = {};
+      let passCount = 0;
+      alive.forEach(p => { counts[p.id] = 0; });
+
+      Object.entries(votesMap).forEach(([voterId, choice]) => {
+        if (!players[voterId]?.alive) return;
+        if (choice === 'PASS') passCount += 1;
+        else if (counts[choice] !== undefined) counts[choice] += 1;
+      });
+
+      alive.forEach(p => { p.votes = counts[p.id] || 0; });
+
+      let maxVotes = 0;
+      let topIds = [];
+      alive.forEach(p => {
+        if (p.votes > maxVotes) {
+          maxVotes = p.votes;
+          topIds = [p.id];
+        } else if (p.votes === maxVotes && maxVotes > 0) {
+          topIds.push(p.id);
+        }
+      });
+
+      let banner;
+      const logs = [...(room.logs || [])];
+
+      if (topIds.length === 1 && maxVotes > passCount) {
+        const out = players[topIds[0]];
+        out.alive = false;
+        out.cause = `Gündüz ${room.round} Atıldı - ${maxVotes} Oy`;
+        const roleLabel = ROLES[out.role].label;
+        banner = {
+          type: 'OUT',
+          title: `${out.name} İZOLE EDİLDİ (${maxVotes} OY) — ROL: ${roleLabel}`,
+          subtitle: 'Sistem bağlantısı kesildi.'
+        };
+        logs.push(`Gündüz ${room.round}: ${out.name} atıldı (${maxVotes} oy, ${roleLabel}).`);
+      } else if (topIds.length > 1) {
+        banner = {
+          type: 'TIE',
+          title: `OY EŞİTLİĞİ (${maxVotes} OY) — KİMSE ATILMADI`,
+          subtitle: 'Ağda izolasyon gerçekleşmedi.'
+        };
+        logs.push(`Gündüz ${room.round}: Oy eşitliği, kimse atılmadı.`);
+      } else {
+        banner = {
+          type: 'PASS',
+          title: `OYLAMA PAS GEÇİLDİ (${passCount} PAS)`,
+          subtitle: 'Kimse sistemden atılmadı.'
+        };
+        logs.push(`Gündüz ${room.round}: Oylama pas geçildi.`);
+      }
+
+      const winner = checkWinner(players);
+
+      patchRoom({
+        players,
+        votesRevealed: true,
+        voteBanner: banner,
+        timerRunning: false,
+        phase: winner ? 'GAME_OVER' : 'VOTE_REVEAL',
+        winner,
+        logs
+      });
+      syncBoardTimerInterval();
+    };
+
+    window.nextNightFromBoard = function () {
+      const nextRound = appState.room.round + 1;
+      const players = appState.room.players.map(p => ({ ...p, votes: 0 }));
+      patchRoom({
+        players,
+        phase: 'NIGHT',
+        round: nextRound,
+        hackerTargetId: null,
+        hackerPickedBy: null,
+        protectedTargetId: null,
+        morningVictimId: null,
+        morningSaved: false,
+        secretVotes: {},
+        votesRevealed: false,
+        voteBanner: null,
+        timerSeconds: 90,
+        timerRunning: false,
+        logs: [...(appState.room.logs || []), `Gece ${nextRound} başladı.`]
+      });
+      rebuildTurnQueue();
+      appState.phoneStep = 'TURN';
+      render();
+    };
+
+    window.rematch = function () {
+      startMatch();
+    };
+
+    window.resetToLobby = function () {
+      const room = createDefaultRoom(appState.room.code);
+      room.names = [...appState.room.names];
+      publishRoom(room);
+      appState.phoneStep = 'SETUP';
+      render();
+    };
+
+    // =========================================================================
+    // MODALS
+    // =========================================================================
+    window.openLogModal = function () {
+      const list = document.getElementById('log-list');
+      const logs = appState.room.logs || [];
+      list.innerHTML = logs.length
+        ? logs.slice().reverse().map(l => `<div class="text-xs font-mono-tech px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-slate-200">${escapeHtml(l)}</div>`).join('')
+        : `<p class="text-xs font-mono-tech text-slate-400 text-center py-4">Henüz log kaydı yok.</p>`;
+      const m = document.getElementById('log-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeLogModal = function () {
+      const m = document.getElementById('log-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    function openConfirm(title, desc, onYes) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      document.getElementById('confirm-yes').onclick = () => {
+        closeConfirm();
+        onYes();
+      };
+      const m = document.getElementById('confirm-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    window.closeConfirm = function () {
+      const m = document.getElementById('confirm-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.confirmRevealVotes = function () {
+      openConfirm('Oyları Açıkla', 'Tüm oylar büyük tahtada açıklansın mı?', revealVotesOnBoard);
+    };
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app');
+      if (!appState.mode) {
+        root.innerHTML = renderLanding();
+        return;
+      }
+      if (appState.mode === 'BOARD') {
+        root.innerHTML = renderBoard();
+        return;
+      }
+      root.innerHTML = renderPhone();
+    }
+
+    function renderLanding() {
+      return `
+        <div class="flex-1 flex items-center justify-center p-5">
+          <div class="w-full max-w-md fade-up flex flex-col gap-5">
+            <div class="text-center">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 mb-3">
+                <span class="w-2 h-2 rounded-full bg-[#00e676] pulse-dot"></span>
+                <span class="font-mono-tech text-[11px] font-bold tracking-widest text-cyan-300">${appState.syncStatus}</span>
+              </div>
+              <h1 class="text-5xl font-extrabold tracking-tight text-white">ROOT<span class="text-[#00e5ff]">VILLE</span></h1>
+              <p class="text-slate-400 text-sm mt-1.5">Büyük tahta + telefon senkronlu sosyal çıkarım oyunu</p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5">
+              <button onclick="pickBoardMode()" class="btn-press glass glow-antivirus p-5 text-left flex items-center justify-between gap-4">
+                <div>
+                  <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e5ff]">BÜYÜK EKRAN</span>
+                  <h2 class="text-xl font-bold text-white mt-0.5">TAHTA / TV EKRANI</h2>
+                  <p class="text-xs text-slate-400 mt-1">4 haneli oda kodu aç, ölenleri ve canlı oy çubuklarını göster.</p>
+                </div>
+                <span class="font-mono-tech text-2xl text-[#00e5ff]">◫</span>
+              </button>
+
+              <button onclick="pickPhoneMode()" class="btn-press glass glow-engineer p-5 text-left flex items-center justify-between gap-4">
+                <div>
+                  <span class="font-mono-tech text-[11px] font-bold tracking-widest text-[#00e676]">PASS &amp; PLAY</span>
+                  <h2 class="text-xl font-bold text-white mt-0.5">TELEFON KONTROLCÜ</h2>
+                  <p class="text-xs text-slate-400 mt-1">4 haneli kodla odaya gir, gece rollerini ve gizli oyları yönet.</p>
+                </div>
+                <span class="font-mono-tech text-2xl text-[#00e676]">⌘</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBoard() {
+      const room = appState.room;
+      const isLobby = room.phase === 'LOBBY';
+      const isGameOver = room.phase === 'GAME_OVER';
+      const players = room.players || [];
+      const aliveCount = players.filter(p => p.alive).length;
+      const votedCount = Object.keys(room.secretVotes || {}).length;
+      const maxVotes = Math.max(1, ...players.map(p => p.votes || 0));
+
+      const phaseBadge =
+        room.phase === 'LOBBY' ? 'ODA BEKLENİYOR' :
+        room.phase === 'NIGHT' ? `GECE ${room.round} // SİSTEM TARANIYOR` :
+        room.phase === 'MORNING' ? `SABAH ${room.round} // OLAY RAPORU` :
+        room.phase === 'VOTING' ? `GÜNDÜZ ${room.round} // OYLAMA` :
+        room.phase === 'VOTE_REVEAL' ? `GÜNDÜZ ${room.round} // SONUÇ` :
+        'OYUN BİTTİ';
+
+      return `
+        <div class="flex-1 flex flex-col p-4 md:p-6 gap-4 max-w-6xl w-full mx-auto fade-up">
+          <!-- Board Top Bar -->
+          <header class="glass px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-3 h-3 rounded-full pulse-dot ${room.phase === 'NIGHT' ? 'bg-[#ff3b5c]' : 'bg-[#00e676]'}"></span>
+              <span class="font-mono-tech font-extrabold text-sm md:text-base tracking-wider text-white">${phaseBadge}</span>
+              <span class="font-mono-tech text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+                ${aliveCount}/${players.length || room.names.length} AKTİF
+              </span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              ${room.phase === 'VOTING' ? `
+                <div class="flex items-center gap-2">
+                  <span class="font-mono-tech text-2xl md:text-3xl font-extrabold ${room.timerSeconds <= 15 ? 'text-[#ff3b5c]' : 'text-[#00e5ff]'}">
+                    ${formatTime(room.timerSeconds)}
+                  </span>
+                  <button onclick="toggleBoardTimer()" class="btn-press font-mono-tech text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">
+                    ${room.timerRunning ? 'DURDUR' : 'BAŞLAT'}
+                  </button>
+                  <button onclick="addBoardTime(30)" class="btn-press font-mono-tech text-xs font-bold px-2.5 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">
+                    +30s
+                  </button>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-400/40">
+                <span class="font-mono-tech text-[10px] text-cyan-300">ODA</span>
+                <span class="font-mono-tech text-lg font-extrabold tracking-widest text-white">${room.code}</span>
+              </div>
+
+              <button onclick="openLogModal()" class="btn-press font-mono-tech text-xs font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">
+                LOG
+              </button>
+              <button onclick="backToLanding()" class="btn-press font-mono-tech text-xs font-bold px-3 py-2 rounded-xl bg-slate-900 text-slate-400 border border-slate-800">
+                ÇIKIŞ
+              </button>
+            </div>
+          </header>
+
+          ${isLobby ? `
+            <!-- Lobby Waiting Screen with Big Room Code & QR -->
+            <div class="flex-1 glass p-8 flex flex-col md:flex-row items-center justify-center gap-8 text-center md:text-left">
+              <img src="${getQrSvgUrl(room.code)}" alt="Oda QR" class="w-40 h-40 rounded-2xl border border-cyan-400/40 bg-[#070b12] p-2" />
+              <div class="space-y-3 max-w-md">
+                <p class="font-mono-tech text-xs font-bold tracking-widest text-[#00e5ff]">TELEFONDAN BAĞLAN</p>
+                <div class="font-mono-tech text-6xl font-extrabold tracking-[0.22em] text-white">${room.code}</div>
+                <p class="text-sm text-slate-300">
+                  Elden ele gezen telefonda <strong>TELEFON KONTROLCÜ</strong> modunu aç ve bu kodu gir. İsimleri telefonda düzenleyip oyunu başlatabilirsin.
+                </p>
+                <div class="flex flex-wrap gap-2 pt-2 justify-center md:justify-start">
+                  ${room.names.map(n => `<span class="font-mono-tech text-xs px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200">${escapeHtml(n)}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+          ` : isGameOver ? `
+            <!-- Game Over Board -->
+            <div class="flex-1 flex flex-col gap-4">
+              <div class="glass p-6 text-center ${room.winner === 'HACKERS' ? 'glow-hacker' : 'glow-engineer'}">
+                <p class="font-mono-tech text-xs font-bold tracking-widest ${room.winner === 'HACKERS' ? 'text-[#ff3b5c]' : 'text-[#00e676]'}">
+                  ${room.winner === 'HACKERS' ? 'HACKERLAR KAZANDI' : 'SAVUNMA KAZANDI'}
+                </p>
+                <h1 class="text-4xl font-extrabold text-white mt-1">
+                  ${room.winner === 'HACKERS' ? 'AĞ ELE GEÇİRİLDİ!' : 'SİSTEM KURTARILDI!'}
+                </h1>
+              </div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                ${players.map(p => {
+                  const r = ROLES[p.role];
+                  return `
+                    <div class="glass p-4 ${p.alive ? r.glow : 'opacity-65'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-lg ${p.alive ? 'text-white' : 'line-through text-slate-400'}">${escapeHtml(p.name)}</span>
+                        <span class="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full border ${r.badge}">${r.label}</span>
+                      </div>
+                      <p class="font-mono-tech text-[11px] text-slate-400 mt-2">${p.alive ? 'ONLINE' : (p.cause || 'OFFLINE')}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex gap-3 justify-center pt-2">
+                <button onclick="rematch()" class="btn-press font-mono-tech font-extrabold px-7 py-3.5 rounded-2xl bg-[#00e676] text-[#052e16]">TEKRAR OYNA</button>
+                <button onclick="resetToLobby()" class="btn-press font-mono-tech font-bold px-6 py-3.5 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">LOBİ</button>
+              </div>
+            </div>
+          ` : `
+            <!-- Main 2x4 Player Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 flex-1 content-start">
+              ${players.map(p => {
+                const showVotes = room.votesRevealed || room.phase === 'VOTE_REVEAL';
+                const pct = showVotes ? Math.round(((p.votes || 0) / maxVotes) * 100) : 0;
+                const isVictim = room.phase === 'MORNING' && room.morningVictimId === p.id;
+                return `
+                  <div class="glass p-4 flex flex-col justify-between min-h-[142px] transition-all ${
+                    !p.alive
+                      ? 'opacity-55 border-slate-800 bg-slate-950/70'
+                      : isVictim
+                        ? 'glow-hacker'
+                        : 'border-cyan-400/35'
+                  }">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="text-xl font-bold ${p.alive ? 'text-white' : 'line-through text-slate-400'}">
+                          ${escapeHtml(p.name)}
+                        </div>
+                        <div class="font-mono-tech text-[11px] mt-1 ${p.alive ? 'text-[#00e676]' : 'text-[#ff3b5c]'}">
+                          ${p.alive ? 'ONLINE' : (p.cause || 'OFFLINE')}
+                        </div>
+                      </div>
+
+                      <span class="font-mono-tech text-xs font-extrabold px-2.5 py-1 rounded-lg border ${
+                        !p.alive
+                          ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                          : showVotes
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                            : 'bg-slate-800 text-slate-300 border-slate-700'
+                      }">
+                        ${!p.alive ? 'ATILDI' : showVotes ? `${p.votes || 0} OY` : 'AKTİF'}
+                      </span>
+                    </div>
+
+                    <div class="mt-4">
+                      <div class="w-full h-2.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
+                        <div class="h-full vote-bar-fill ${showVotes ? 'bg-gradient-to-r from-[#ffb020] to-[#ff3b5c]' : 'bg-cyan-500/30'}" style="width: ${showVotes ? pct : (room.secretVotes?.[p.id] ? 100 : 0)}%"></div>
+                      </div>
+                      <div class="flex justify-between font-mono-tech text-[10px] text-slate-400 mt-1.5">
+                        <span>${room.phase === 'VOTING' ? (room.secretVotes?.[p.id] ? 'OY VERDİ' : 'BEKLENİYOR') : ''}</span>
+                        ${p.note ? `<span class="text-cyan-300 truncate max-w-[120px]">NOT: ${escapeHtml(p.note)}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Bottom Result / Broadcast Banner -->
+            ${room.phase === 'MORNING' ? `
+              <div class="glass p-5 flex flex-wrap items-center justify-between gap-4 ${room.morningSaved ? 'glow-antivirus' : 'glow-hacker'}">
+                <div>
+                  <p class="font-mono-tech text-xs font-bold tracking-widest text-slate-400">SABAH RAPORU</p>
+                  <h2 class="text-2xl font-extrabold text-white mt-0.5">
+                    ${room.morningSaved
+                      ? 'Antivirüs saldırıyı engelledi — kimse ölmedi!'
+                      : `${escapeHtml(players[room.morningVictimId]?.name || '')} gece hacklendi ve sistemden düştü!`}
+                  </h2>
+                </div>
+                <button onclick="startVotingFromMorning()" class="btn-press font-mono-tech font-extrabold px-6 py-3.5 rounded-2xl bg-[#ffb020] text-[#070b12]">
+                  OYLAMAYI BAŞLAT
+                </button>
+              </div>
+            ` : room.phase === 'VOTING' ? `
+              <div class="glass p-4 flex flex-wrap items-center justify-between gap-4 border-amber-400/35">
+                <div class="font-mono-tech text-sm text-slate-200">
+                  Gizli oylar: <strong class="text-amber-300">${votedCount} / ${aliveCount}</strong> tamamlandı.
+                </div>
+                <button onclick="confirmRevealVotes()" class="btn-press font-mono-tech font-extrabold px-6 py-3 rounded-xl bg-[#ff3b5c] text-white">
+                  Oyları Açıkla
+                </button>
+              </div>
+            ` : room.voteBanner ? `
+              <div class="glass p-5 flex flex-wrap items-center justify-between gap-4 ${room.voteBanner.type === 'OUT' ? 'glow-hacker' : 'glow-antivirus'}">
+                <div>
+                  <p class="font-mono-tech text-xs font-bold tracking-widest text-amber-300">OYLAMA SONUCU</p>
+                  <h2 class="text-2xl font-extrabold text-white mt-0.5">${escapeHtml(room.voteBanner.title)}</h2>
+                  <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(room.voteBanner.subtitle || '')}</p>
+                </div>
+                <button onclick="nextNightFromBoard()" class="btn-press font-mono-tech font-extrabold px-6 py-3.5 rounded-2xl bg-[#00e5ff] text-[#070b12]">
+                  SONRAKİ GECE
+                </button>
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    }
+
+    function renderPhone() {
+      const room = appState.room;
+
+      // Join Room screen if not yet matched to a 4-digit code
+      if (!room.code) {
+        return `
+          <div class="flex-1 flex items-center justify-center p-4">
+            <div class="w-full max-w-md glass p-6 fade-up space-y-4">
+              <div class="flex items-center justify-between">
+                <h1 class="text-2xl font-extrabold text-white">TELEFON KONTROLCÜ</h1>
+                <button onclick="backToLanding()" class="font-mono-tech text-xs text-slate-400">GERİ</button>
+              </div>
+              <p class="text-xs text-slate-400">Büyük tahtadaki 4 haneli oda kodunu gir veya tek cihazda hızlı başlat.</p>
+              <input
+                type="tel"
+                maxlength="4"
+                value="${escapeHtml(appState.joinInput)}"
+                oninput="updateJoinInput(this.value)"
+                placeholder="0000"
+                class="w-full text-center font-mono-tech text-4xl font-extrabold tracking-[0.35em] bg-slate-900 border border-cyan-400/50 rounded-2xl py-4 text-white outline-none"
+              />
+              <button onclick="joinRoom()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e5ff] text-[#070b12]">
+                ODAYA KATIL
+              </button>
+              <button onclick="quickLocalPassAndPlay()" class="btn-press w-full py-3 rounded-2xl font-mono-tech font-bold text-xs bg-slate-800 text-slate-200 border border-slate-700">
+                HIZLI YEREL BAŞLAT (KODSUZ)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const topBar = `
+        <header class="w-full max-w-md mx-auto px-4 pt-3 pb-2">
+          <div class="glass px-3.5 py-2.5 flex items-center justify-between rounded-2xl">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#00e676] pulse-dot"></span>
+              <span class="font-mono-tech text-xs font-bold text-white">ODA ${room.code}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-tech text-[11px] text-slate-300">${room.phase}</span>
+              <button onclick="openLogModal()" class="font-mono-tech text-[11px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">LOG</button>
+              <button onclick="backToLanding()" class="font-mono-tech text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-800 text-slate-400">× </button>
+            </div>
+          </div>
+        </header>
+      `;
+
+      let body = '';
+
+      if (room.phase === 'LOBBY' || appState.phoneStep === 'SETUP') {
+        const dist = getDistribution(room.names.length);
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-4">
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono-tech text-xs font-bold text-slate-300">OYUNCULAR (${room.names.length})</span>
+                <button onclick="addPlayerName()" class="btn-press font-mono-tech text-xs font-bold px-3 py-1 rounded-lg bg-[#00e676]/15 text-[#00e676] border border-[#00e676]/40">+ EKLE</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${room.names.map((name, i) => `
+                  <div class="relative flex items-center">
+                    <input type="text" value="${escapeHtml(name)}" oninput="updateName(${i}, this.value)" class="w-full bg-slate-900 border border-slate-700 focus:border-[#00e5ff] outline-none rounded-xl px-3 py-2.5 pr-8 text-sm font-semibold text-white" />
+                    ${room.names.length > 5 ? `<button onclick="removePlayerName(${i})" class="absolute right-2.5 text-slate-500 hover:text-[#ff3b5c] font-bold text-lg">×</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <p class="font-mono-tech text-[11px] text-center text-slate-300 mt-4 pt-3 border-t border-slate-800">
+                <span class="text-[#ff3b5c]">${dist.hackers} Hacker</span> •
+                <span class="text-[#00e5ff]">${dist.antivirus} Antivirüs</span> •
+                <span class="text-[#ffb020]">${dist.analyst} Analist</span> •
+                <span class="text-[#00e676]">${dist.engineers} Mühendis</span>
+              </p>
+            </div>
+            <button onclick="startMatch()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold text-base tracking-widest bg-[#00e5ff] text-[#070b12]">
+              OYUNU BAŞLAT
+            </button>
+          </div>
+        `;
+      } else if (room.phase === 'GAME_OVER') {
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-6 text-center ${room.winner === 'HACKERS' ? 'glow-hacker' : 'glow-engineer'}">
+              <p class="font-mono-tech text-xs font-bold ${room.winner === 'HACKERS' ? 'text-[#ff3b5c]' : 'text-[#00e676]'}">OYUN BİTTİ</p>
+              <h1 class="text-3xl font-extrabold text-white mt-1">${room.winner === 'HACKERS' ? 'HACKERLAR KAZANDI' : 'SAVUNMA KAZANDI'}</h1>
+            </div>
+            <div class="glass p-3.5 space-y-2">
+              ${room.players.map(p => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900">
+                  <span class="text-sm font-bold ${p.alive ? 'text-white' : 'line-through text-slate-500'}">${escapeHtml(p.name)}</span>
+                  <span class="font-mono-tech text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${ROLES[p.role].badge}">${ROLES[p.role].label}</span>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="rematch()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e676] text-[#052e16]">TEKRAR OYNA</button>
+          </div>
+        `;
+      } else if (room.phase === 'MORNING') {
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-7 text-center ${room.morningSaved ? 'glow-antivirus' : 'glow-hacker'}">
+              <p class="font-mono-tech text-xs text-slate-400 mb-2">SABAH ${room.round}</p>
+              <h1 class="text-2xl font-extrabold text-white">
+                ${room.morningSaved ? 'Antivirüs saldırıyı engelledi!' : `${escapeHtml(room.players[room.morningVictimId]?.name || '')} hacklendi!`}
+              </h1>
+            </div>
+            <button onclick="startVotingFromMorning()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#ffb020] text-[#070b12]">OYLAMAYI BAŞLAT</button>
+          </div>
+        `;
+      } else if (appState.phoneStep === 'TURN') {
+        const p = room.players[appState.turnQueue[appState.turnIndex]] || room.players.find(x => x.alive);
+        const isVoteTurn = room.phase === 'VOTING';
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-7 text-center border-cyan-400/35">
+              <p class="font-mono-tech text-xs text-cyan-300 mb-1">${isVoteTurn ? 'GİZLİ OY' : `GECE ${room.round}`}</p>
+              <h1 class="text-3xl font-extrabold text-white">${escapeHtml(p.name)}, sıra sende!</h1>
+              <p class="text-xs text-slate-400 mt-2">Ekranı sadece sen gör.</p>
+            </div>
+            <button onclick="${isVoteTurn ? `appState.phoneStep='VOTE';render();` : 'openRoleAction()'}" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold text-base bg-[#00e5ff] text-[#070b12]">
+              AÇ
+            </button>
+          </div>
+        `;
+      } else if (room.phase === 'VOTING' && appState.phoneStep === 'VOTE') {
+        const voter = room.players[appState.turnQueue[appState.turnIndex]];
+        const alive = room.players.filter(p => p.alive);
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-4 text-center">
+              <p class="font-mono-tech text-xs text-amber-300">GİZLİ OY // ${escapeHtml(voter.name)}</p>
+              <h2 class="text-xl font-bold text-white mt-0.5">Kimi izole edelim?</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${alive.map(t => `
+                <button onclick="selectVoteTarget(${t.id})" class="btn-press py-4 px-3 rounded-xl border font-bold text-sm ${appState.voteSelection === t.id ? 'bg-[#ff3b5c]/25 border-[#ff3b5c] text-white' : 'glass text-slate-100'}">
+                  ${escapeHtml(t.name)}
+                </button>
+              `).join('')}
+            </div>
+            <button onclick="selectVoteTarget('PASS')" class="btn-press w-full py-3.5 rounded-xl border font-mono-tech font-bold text-sm ${appState.voteSelection === 'PASS' ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-800 text-amber-300 border-amber-400/35'}">
+              PAS GEÇ
+            </button>
+            <button onclick="submitSecretVote()" ${appState.voteSelection === null ? 'disabled' : ''} class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e676] text-[#052e16] ${appState.voteSelection === null ? 'opacity-40' : ''}">
+              OYU GÖNDER
+            </button>
+          </div>
+        `;
+      } else if (room.phase === 'VOTING' || appState.phoneStep === 'VOTE_RESULT') {
+        const votedCount = Object.keys(room.secretVotes || {}).length;
+        const aliveCount = room.players.filter(p => p.alive).length;
+        body = `
+          <div class="space-y-4 fade-up">
+            <div class="glass p-6 text-center">
+              <p class="font-mono-tech text-xs text-amber-300">OYLAMA DURUMU</p>
+              <h2 class="text-2xl font-extrabold text-white mt-1">${votedCount} / ${aliveCount} Oy Verildi</h2>
+              <p class="text-xs text-slate-400 mt-1">Büyük tahtadan sonuçları açıklayabilirsin.</p>
+            </div>
+            <button onclick="confirmRevealVotes()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#ff3b5c] text-white">
+              Oyları Açıkla
+            </button>
+          </div>
+        `;
+      } else {
+        // NIGHT ACTION
+        const p = room.players[appState.turnQueue[appState.turnIndex]];
+        const role = ROLES[p.role];
+
+        if (p.role === 'ANALYST' && appState.scanResult) {
+          body = `
+            <div class="space-y-4 fade-up">
+              <div class="glass p-7 text-center ${appState.scanResult.isHacker ? 'glow-hacker' : 'glow-engineer'}">
+                <p class="font-mono-tech text-xs text-slate-400 mb-2">${escapeHtml(appState.scanResult.targetName)}</p>
+                <h2 class="text-3xl font-extrabold ${appState.scanResult.isHacker ? 'text-[#ff3b5c]' : 'text-[#00e676]'}">
+                  ${appState.scanResult.isHacker ? 'ŞÜPHELİ İMZA' : 'TEMİZ SİNYAL'}
+                </h2>
+              </div>
+              <button onclick="advanceTurn()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e5ff] text-[#070b12]">TAMAM</button>
+            </div>
+          `;
+        } else if (p.role === 'ENGINEER') {
+          body = `
+            <div class="space-y-4 fade-up">
+              <div class="glass ${role.glow} p-6 text-center">
+                <span class="inline-block font-mono-tech text-xs font-bold px-3 py-1 rounded-full border ${role.badge}">${role.short}</span>
+                <p class="text-sm text-slate-200 mt-2.5">${role.intro}</p>
+                <textarea rows="2" oninput="updateEngineerNote(this.value)" placeholder="İsteğe bağlı kısa not..." class="w-full mt-4 bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white outline-none">${escapeHtml(appState.engineerNote)}</textarea>
+              </div>
+              <button onclick="submitNightAction()" class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold bg-[#00e676] text-[#052e16]">TAMAM</button>
+            </div>
+          `;
+        } else {
+          const teammates = p.role === 'HACKER'
+            ? room.players.filter(x => x.alive && x.role === 'HACKER' && x.id !== p.id)
+            : [];
+          const targets = room.players.filter(x => {
+            if (!x.alive) return false;
+            if (p.role === 'HACKER' && x.role === 'HACKER') return false;
+            if (p.role === 'ANALYST' && x.id === p.id) return false;
+            return true;
+          });
+
+          body = `
+            <div class="space-y-4 fade-up">
+              <div class="glass ${role.glow} p-4 text-center">
+                <span class="inline-block font-mono-tech text-xs font-bold px-3 py-1 rounded-full border ${role.badge}">${role.short}</span>
+                <p class="text-sm text-slate-200 mt-2">${role.intro}</p>
+                ${teammates.length ? `<p class="font-mono-tech text-xs text-[#ff3b5c] mt-2">TAKIM: ${teammates.map(t => escapeHtml(t.name)).join(', ')}</p>` : ''}
+                ${p.role === 'HACKER' && room.hackerTargetId !== null ? `<p class="font-mono-tech text-[11px] text-rose-300 mt-1">Takım hedefi: ${escapeHtml(room.players[room.hackerTargetId]?.name || '')}</p>` : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${targets.map(t => {
+                  const locked = p.role === 'ANTIVIRUS' && room.lastProtectedId === t.id;
+                  const selected = appState.selectedId === t.id;
+                  return `
+                    <button onclick="${locked ? '' : `selectNightTarget(${t.id})`}" ${locked ? 'disabled' : ''} class="btn-press py-3.5 px-3 rounded-xl border font-bold text-sm ${
+                      locked ? 'bg-slate-900/40 border-slate-800 text-slate-600' :
+                      selected ? 'bg-cyan-500/20 border-[#00e5ff] text-white' : 'glass text-slate-100'
+                    }">
+                      ${escapeHtml(t.name)}${locked ? ' (KİLİTLİ)' : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="submitNightAction()" ${appState.selectedId === null ? 'disabled' : ''} class="btn-press w-full py-4 rounded-2xl font-mono-tech font-extrabold ${p.role === 'HACKER' ? 'bg-[#ff3b5c] text-white' : 'bg-[#00e5ff] text-[#070b12]'} ${appState.selectedId === null ? 'opacity-40' : ''}">
+                ${p.role === 'HACKER' ? 'HACKLE' : p.role === 'ANTIVIRUS' ? 'KORU' : 'TARA'}
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="flex-1 flex flex-col">
+          ${topBar}
+          <main class="w-full max-w-md mx-auto flex-1 flex flex-col justify-center px-4 py-4">${body}</main>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
