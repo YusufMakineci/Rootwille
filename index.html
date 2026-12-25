@@ -3,17 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ROOTVILLE // Tahta &amp; Telefon Senkron</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <title>ROOTVILLE // Tek Telefon + Tahta Gün Sonu Özeti</title>
   <style>
     :root {
       --bg: #070b12;
       --bg-grid: rgba(0, 229, 255, 0.045);
-      --card: rgba(13, 20, 35, 0.92);
+      --card: rgba(13, 20, 35, 0.95);
       --card-solid: #0d1423;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.2);
       --text: #e2e8f0;
       --muted: #94a3b8;
       --hacker: #ff3b5c;
@@ -35,25 +32,25 @@
       background-image:
         linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
         linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px),
-        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.12), transparent 55%);
+        radial-gradient(circle at 50% 0%, rgba(0, 229, 255, 0.14), transparent 55%);
       background-size: 36px 36px, 36px 36px, 100% 100%;
       color: var(--text);
-      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
     }
 
     .mono {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
     .app-shell {
       width: 100%;
-      max-width: 980px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 16px 14px 48px;
+      padding: 14px 12px 52px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     /* Top Bar */
@@ -66,7 +63,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       flex-wrap: wrap;
     }
 
@@ -95,7 +92,7 @@
     }
 
     .room-pill {
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 800;
       font-size: 14px;
       letter-spacing: 0.08em;
@@ -103,13 +100,13 @@
     }
 
     .sync-label {
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.8);
     }
 
     .top-actions {
@@ -123,30 +120,22 @@
       font-family: inherit;
       cursor: pointer;
       border: none;
-      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    button:active {
-      transform: scale(0.97);
-    }
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      transform: none;
-    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
     .btn-chip {
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       font-weight: 700;
-      padding: 7px 11px;
+      padding: 8px 11px;
       border-radius: 10px;
-      background: rgba(30, 41, 59, 0.7);
+      background: rgba(30, 41, 59, 0.8);
       border: 1px solid var(--border);
       color: var(--antivirus);
     }
-    .btn-chip.danger {
-      color: var(--hacker);
-    }
+    .btn-chip.danger { color: var(--hacker); border-color: rgba(255, 59, 92, 0.35); }
     .btn-chip.green {
       color: var(--engineer);
       background: rgba(0, 230, 118, 0.12);
@@ -155,37 +144,62 @@
 
     .btn-primary {
       width: 100%;
-      padding: 16px 20px;
+      padding: 16px 18px;
       border-radius: 16px;
       background: linear-gradient(135deg, #00e5ff, #00b8d4);
       color: #041019;
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 800;
       font-size: 15px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       box-shadow: 0 0 24px rgba(0, 229, 255, 0.28);
     }
 
-    .btn-secondary {
+    .btn-green {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 14px;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-family: "JetBrains Mono", monospace;
-      font-weight: 700;
-      font-size: 13px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #00e676, #00c853);
+      color: #03150a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 24px rgba(0, 230, 118, 0.25);
+    }
+
+    .btn-amber {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 16px;
+      background: rgba(255, 176, 32, 0.16);
+      border: 1px solid rgba(255, 176, 32, 0.5);
+      color: var(--analyst);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: 14px;
     }
 
     .btn-danger {
       width: 100%;
-      padding: 13px 16px;
+      padding: 14px 16px;
       border-radius: 14px;
       background: rgba(255, 59, 92, 0.16);
       border: 1px solid rgba(255, 59, 92, 0.45);
       color: var(--hacker);
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 700;
       font-size: 13px;
     }
@@ -196,49 +210,45 @@
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
     }
 
     .center-card {
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
-      margin: 24px auto 0;
+      margin: 10px auto 0;
     }
 
     .title-hero {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 30px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 34px;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       margin: 0;
       text-align: center;
       color: #fff;
-      text-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+      text-shadow: 0 0 24px rgba(0, 229, 255, 0.38);
     }
 
     .subtitle {
       text-align: center;
       color: var(--muted);
-      font-size: 13px;
-      margin: 8px 0 22px;
+      font-size: 13.5px;
+      margin: 8px 0 20px;
+      line-height: 1.5;
     }
 
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr;
+    /* Home Mode Grid */
+    .mode-stack {
+      display: flex;
+      flex-direction: column;
       gap: 12px;
     }
 
-    @media (min-width: 540px) {
-      .mode-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
     .mode-btn {
-      padding: 20px 16px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.85);
+      padding: 20px 18px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
       color: #fff;
       text-align: left;
@@ -246,40 +256,52 @@
       flex-direction: column;
       gap: 6px;
     }
-    .mode-btn.board:hover {
-      border-color: var(--antivirus);
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.18);
+    .mode-btn.featured {
+      border-color: rgba(0, 230, 118, 0.6);
+      background: linear-gradient(135deg, rgba(0, 230, 118, 0.14), rgba(15, 23, 42, 0.96));
+      box-shadow: 0 0 28px rgba(0, 230, 118, 0.14);
     }
-    .mode-btn.phone:hover {
-      border-color: var(--engineer);
-      box-shadow: 0 0 20px rgba(0, 230, 118, 0.18);
-    }
-    .mode-btn .mode-tag {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-    .mode-btn .mode-title {
-      font-size: 18px;
-      font-weight: 700;
-    }
-    .mode-btn .mode-desc {
-      font-size: 12px;
-      color: var(--muted);
+    .mode-btn.board {
+      border-color: rgba(0, 229, 255, 0.48);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.11), rgba(15, 23, 42, 0.96));
     }
 
-    /* Player list in lobby */
+    .mode-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .mode-title { font-size: 19px; font-weight: 800; }
+    .mode-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+    /* Small Config Bar */
+    .config-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(7, 11, 18, 0.72);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .config-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Section Head */
     .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       gap: 8px;
     }
-
     .section-title {
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -287,27 +309,47 @@
       margin: 0;
     }
 
+    /* Room Code Banner */
+    .room-code-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(0, 229, 255, 0.09);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      margin-bottom: 16px;
+    }
+    .room-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--antivirus);
+    }
+
+    /* Players Grid */
     .players-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
-
-    @media (min-width: 640px) {
+    @media (min-width: 720px) {
       .players-grid.board-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
       }
     }
 
     .player-input-wrap {
       display: flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 4px 10px;
     }
-
     .player-input-wrap input {
       width: 100%;
       background: transparent;
@@ -317,20 +359,19 @@
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
-      padding: 6px 0;
+      padding: 8px 0;
     }
-
     .remove-x {
       background: transparent;
       color: var(--muted);
-      font-size: 16px;
+      font-size: 18px;
       padding: 2px 6px;
     }
 
     .role-summary {
       margin-top: 14px;
       text-align: center;
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       display: flex;
       flex-wrap: wrap;
@@ -343,33 +384,113 @@
     .text-analyst { color: var(--analyst); }
     .text-engineer { color: var(--engineer); }
 
-    /* Phase Banner */
-    .phase-banner {
+    /* Privacy Curtain */
+    .lock-screen {
+      text-align: center;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .lock-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 20px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.35);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 16px 18px;
-      border-radius: 18px;
+      justify-content: center;
+      font-size: 32px;
+    }
+    .lock-phase-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
       border: 1px solid var(--border);
-      background: linear-gradient(135deg, rgba(13, 20, 35, 0.95), rgba(7, 11, 18, 0.95));
+      color: var(--antivirus);
+    }
+    .lock-name {
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+    .lock-warn {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      max-width: 340px;
+      line-height: 1.5;
     }
 
-    .phase-name {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 20px;
+    /* Role Reveal Card */
+    .role-reveal-box {
+      border-radius: 20px;
+      padding: 22px 16px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .role-icon-big { font-size: 46px; line-height: 1; }
+    .role-title-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 28px;
       font-weight: 800;
+      letter-spacing: 0.06em;
+      margin: 0;
+    }
+    .role-obj {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.5;
       margin: 0;
     }
 
-    .phase-sub {
-      font-size: 13px;
+    /* Target Grid */
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .target-btn {
+      padding: 15px 10px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+    .target-btn.selected {
+      border-color: var(--antivirus);
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--antivirus);
+    }
+    .target-btn.hacker-sel {
+      border-color: var(--hacker);
+      background: rgba(255, 59, 92, 0.18);
+      color: var(--hacker);
+    }
+    .target-btn.pass-btn {
+      grid-column: 1 / -1;
       color: var(--muted);
-      margin: 4px 0 0;
+      background: rgba(15, 23, 42, 0.9);
     }
 
-    /* Board Player Cards */
+    /* Status Cards */
     .p-card {
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--border);
@@ -378,35 +499,30 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      position: relative;
     }
-
     .p-card.dead {
-      opacity: 0.55;
-      border-color: rgba(255, 59, 92, 0.35);
-      background: rgba(20, 10, 18, 0.8);
+      opacity: 0.65;
+      border-color: rgba(255, 59, 92, 0.42);
+      background: rgba(26, 10, 18, 0.88);
     }
-
+    .p-card.clickable { cursor: pointer; }
+    .p-card.clickable:hover { border-color: var(--hacker); }
     .p-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
-
-    .p-name {
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-    }
+    .p-name { font-size: 16px; font-weight: 700; color: #fff; }
 
     .badge {
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       letter-spacing: 0.05em;
+      white-space: nowrap;
     }
     .badge-alive {
       background: rgba(0, 230, 118, 0.14);
@@ -414,127 +530,177 @@
       border: 1px solid rgba(0, 230, 118, 0.35);
     }
     .badge-dead {
-      background: rgba(255, 59, 92, 0.16);
+      background: rgba(255, 59, 92, 0.18);
       color: var(--hacker);
-      border: 1px solid rgba(255, 59, 92, 0.4);
+      border: 1px solid rgba(255, 59, 92, 0.45);
     }
-    .badge-offline {
-      background: rgba(148, 163, 184, 0.15);
-      color: var(--muted);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-    }
-
-    .vote-bar-wrap {
-      height: 8px;
-      width: 100%;
-      background: rgba(30, 41, 59, 0.9);
+    .badge-sent {
+      background: rgba(0, 230, 118, 0.16);
+      color: var(--engineer);
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      padding: 6px 12px;
+      font-size: 12px;
       border-radius: 999px;
-      overflow: hidden;
-    }
-    .vote-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--analyst), var(--hacker));
-      border-radius: 999px;
-      transition: width 0.25s ease;
     }
 
-    .vote-meta {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 11px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Secret Role Card */
-    .role-card {
-      border-radius: 18px;
-      padding: 20px;
+    /* Analyst Scan Box */
+    .scan-box {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 16px;
       text-align: center;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.92);
-      cursor: pointer;
-      user-select: none;
-    }
-    .role-card .role-big {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 24px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 800;
-      margin: 6px 0;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+    }
+    .scan-box.danger {
+      background: rgba(255, 59, 92, 0.16);
+      border: 2px solid var(--hacker);
+      color: var(--hacker);
+    }
+    .scan-box.clean {
+      background: rgba(0, 230, 118, 0.16);
+      border: 2px solid var(--engineer);
+      color: var(--engineer);
     }
 
-    /* Inputs */
+    /* Terminal observation box */
+    .terminal-box {
+      background: #04070d;
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--engineer);
+      line-height: 1.55;
+      margin: 12px 0 16px;
+    }
+
+    /* Report Box */
+    .report-box {
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .report-headline {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 6px 0 10px;
+      line-height: 1.35;
+    }
+
+    /* SMARTBOARD DRAMATIC STYLES */
+    .board-hero {
+      padding: 28px 20px;
+      border-radius: 22px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(13, 20, 35, 0.98), rgba(7, 11, 18, 0.98));
+      border: 2px solid rgba(255, 176, 32, 0.55);
+      box-shadow: 0 0 36px rgba(255, 176, 32, 0.16);
+    }
+    .board-day-badge {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(255, 176, 32, 0.16);
+      border: 1px solid rgba(255, 176, 32, 0.55);
+      color: var(--analyst);
+      margin-bottom: 12px;
+    }
+    .board-headline {
+      font-size: 32px;
+      font-weight: 800;
+      margin: 4px 0 10px;
+      color: #fff;
+      line-height: 1.25;
+    }
+    @media (min-width: 720px) {
+      .board-headline { font-size: 40px; }
+    }
+    .board-counters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .board-counter-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
     .text-input {
       width: 100%;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 12px 14px;
       color: #fff;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14px;
       outline: none;
     }
-    .text-input:focus {
-      border-color: var(--antivirus);
+    .text-input:focus { border-color: var(--antivirus); }
+
+    .log-item {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      line-height: 1.45;
     }
 
-    /* Action buttons grid */
-    .target-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 10px;
+    /* Pulse animation for waiting board */
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.02); }
     }
-    .target-btn {
-      padding: 12px 10px;
-      border-radius: 12px;
-      background: rgba(30, 41, 59, 0.8);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    .target-btn.selected {
-      border-color: var(--antivirus);
-      background: rgba(0, 229, 255, 0.16);
-      color: var(--antivirus);
-    }
+    .pulse { animation: pulseGlow 2s ease-in-out infinite; }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
       background: #0f172a;
       border: 1px solid var(--antivirus);
       color: #fff;
-      font-family: "JetBrains Mono", monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       padding: 10px 16px;
       border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
       z-index: 60;
       display: none;
       max-width: 92vw;
       text-align: center;
     }
 
-    /* Modal / Drawer */
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 50;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
       max-width: 440px;
@@ -545,20 +711,8 @@
       max-height: 82vh;
       overflow-y: auto;
     }
-    .log-item {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-      line-height: 1.45;
-    }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -571,131 +725,255 @@
         <span id="syncText" class="sync-label">HAZIR</span>
       </div>
       <div class="top-actions">
-        <button id="btnSettings" class="btn-chip" type="button">AYAR</button>
         <button id="btnLog" class="btn-chip" type="button">LOG</button>
-        <button id="btnHome" class="btn-chip danger hidden" type="button">ÇIKIŞ</button>
+        <button id="btnSettings" class="btn-chip" type="button">AYAR</button>
+        <button id="btnHome" class="btn-chip danger hidden" type="button">ANA MENÜ</button>
       </div>
     </header>
 
-    <!-- 1. ENTRY SCREEN -->
+    <!-- 1. HOME / MODE SELECT -->
     <main id="screenEntry" class="card center-card">
       <h1 class="title-hero">ROOTVILLE</h1>
-      <p class="subtitle">Siber Güvenlik Temalı Canlı Sosyal Çıkarım</p>
+      <p class="subtitle">
+        Tek telefonda oynayın, her gün bittiğinde özet otomatik olarak <strong>TAHTA / TV EKRANI</strong>na düşsün.
+      </p>
 
-      <div class="mode-grid">
-        <button id="btnModeBoard" class="mode-btn board" type="button">
-          <span class="mode-tag text-antivirus">HOST / EKRAN</span>
-          <span class="mode-title">TAHTA / TV EKRANI</span>
-          <span class="mode-desc">Oda kur, oyuncuları yönet, canlı oylama ve durumları göster.</span>
+      <div class="mode-stack">
+        <button id="btnModePhonePP" class="mode-btn featured" type="button">
+          <span class="mode-tag text-engineer">★ ANA CİHAZ · PASS &amp; PLAY</span>
+          <span class="mode-title">TEK TELEFON (OYNA + TAHTAYA GÖNDER)</span>
+          <span class="mode-desc">Telefonu elden ele dolaştırın. 4 haneli oda kodu üretir ve her günün sonunu otomatik tahtaya gönderir.</span>
         </button>
 
-        <button id="btnModePhone" class="mode-btn phone" type="button">
-          <span class="mode-tag text-engineer">OYUNCU / MOBİL</span>
-          <span class="mode-title">TELEFON KONTROLCÜ</span>
-          <span class="mode-desc">4 haneli kodla katıl, gizli rolünü gör, aksiyon ve oy ver.</span>
+        <button id="btnModeBoard" class="mode-btn board" type="button">
+          <span class="mode-tag text-antivirus">★ ORTAK EKRAN · AKILLI TAHTA / TV</span>
+          <span class="mode-title">TAHTA / TV EKRANI (GÜN SONU ÖZETİ)</span>
+          <span class="mode-desc">Telefondaki 4 haneli oda kodunu gir. Gün bittiğinde elenenler ve durum tablosu dev ekranda açılır.</span>
         </button>
       </div>
 
-      <div style="margin-top: 16px; display: flex; gap: 8px; align-items: center;">
-        <input id="entryRoomCodeInput" class="text-input" type="text" inputmode="numeric" maxlength="4" placeholder="Oda kodu (opsiyonel, ör: 9824)" />
+      <div id="resumeBanner" class="hidden" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;">
+        <p class="section-title" style="text-align: center; color: var(--engineer);">KAYITLI OYUN BULUNDU</p>
+        <button id="btnResumePP" class="btn-secondary" type="button">KALDIĞIM YERDEN DEVAM ET</button>
+      </div>
+
+      <!-- Small Config Bar for RTDB URL -->
+      <div class="config-bar">
+        <span class="section-title" style="font-size: 10.5px;">FIREBASE RTDB URL (OPSİYONEL · FARKLI CİHAZLAR İÇİN)</span>
+        <div class="config-row">
+          <input id="homeDbUrlInput" class="text-input" style="padding: 9px 11px; font-size: 12px;" type="url" placeholder="https://proje-default-rtdb.firebaseio.com" />
+          <button id="btnHomeSaveUrl" class="btn-chip green" style="padding: 10px 12px;" type="button">KAYDET</button>
+        </div>
+        <span class="mono" style="font-size: 10px; color: var(--muted);">
+          Boş bırakılırsa aynı cihazda iki sekme arasında (BroadcastChannel / localStorage) otomatik senkron çalışır.
+        </span>
       </div>
     </main>
 
-    <!-- 2. BOARD / HOST LOBBY -->
-    <section id="screenBoardLobby" class="card center-card hidden">
-      <div class="section-head">
-        <h2 class="section-title">OYUNCULAR (<span id="lobbyPlayerCount">6</span>)</h2>
-        <button id="btnAddPlayer" class="btn-chip green" type="button">+ EKLE</button>
+    <!-- 2. PHONE PASS & PLAY: SETUP -->
+    <section id="screenPPSetup" class="card center-card hidden">
+      <div class="room-code-banner">
+        <div>
+          <div class="mono" style="font-size: 11px; color: var(--muted);">TAHTA BAĞLANTI KODU</div>
+          <div id="ppRoomCodeDisplay" class="room-code-big">----</div>
+        </div>
+        <button id="btnRegenCode" class="btn-chip" type="button">YENİ KOD</button>
       </div>
 
-      <div id="lobbyPlayersList" class="players-grid"></div>
-      <div id="roleSummary" class="role-summary"></div>
+      <div class="section-head">
+        <h2 class="section-title">OYUNCULAR (<span id="ppCount">6</span>)</h2>
+        <button id="btnPPAdd" class="btn-chip green" type="button">+ OYUNCU EKLE</button>
+      </div>
+      <div id="ppPlayersList" class="players-grid"></div>
+      <div id="ppRoleSummary" class="role-summary"></div>
 
       <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
-        <button id="btnStartGame" class="btn-primary" type="button">OYUNU BAŞLAT</button>
-        <p style="margin: 0; font-size: 11px; color: var(--muted); text-align: center;" class="mono">
-          Oda Kodu: <strong id="lobbyCodeDisplay" style="color: #fff;">----</strong> · Telefonlardan bu kodla katılabilirsiniz
+        <button id="btnPPStart" class="btn-green" type="button">OYUNU BAŞLAT</button>
+        <p class="mono" style="margin: 0; font-size: 11px; color: var(--muted); text-align: center;">
+          4–12 oyuncu · Tahtada bu 4 haneli kodu girin
         </p>
       </div>
     </section>
 
-    <!-- 3. BOARD / HOST ACTIVE GAME -->
-    <section id="screenBoardGame" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
-      <div class="phase-banner">
-        <div>
-          <h2 id="boardPhaseTitle" class="phase-name text-antivirus">GECE — TUR 1</h2>
-          <p id="boardPhaseSub" class="phase-sub">Rol sahipleri telefonlarından gizli aksiyonlarını seçiyor.</p>
+    <!-- 3. PHONE: PRIVACY LOCK SCREEN -->
+    <section id="screenPPLock" class="card center-card hidden">
+      <div class="lock-screen">
+        <span id="ppLockPhase" class="lock-phase-pill">ROL DAĞITIMI</span>
+        <div class="lock-icon">🔒</div>
+        <h2 id="ppLockName" class="lock-name">Sıra: Yusuf</h2>
+        <p id="ppLockDesc" class="lock-warn">Telefonu eline al ve kimseye gösterme. Hazır olduğunda butona bas.</p>
+        <div style="width: 100%; margin-top: 8px;">
+          <button id="btnPPLockOpen" class="btn-primary" type="button">ROLÜMÜ GÖR</button>
         </div>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button id="btnAdvancePhase" class="btn-chip green" style="padding: 10px 14px; font-size: 12px;" type="button">FAZ İLERLET</button>
-          <button id="btnResetToLobby" class="btn-chip danger" style="padding: 10px 14px; font-size: 12px;" type="button">YENİ OYUN</button>
-        </div>
+        <p id="ppLockProgress" class="mono" style="font-size: 11px; color: var(--muted); margin: 0;">1 / 6</p>
       </div>
-
-      <div id="boardWinnerBox" class="card hidden" style="text-align: center; border-color: var(--engineer);">
-        <h3 id="boardWinnerTitle" class="mono" style="margin: 0 0 6px; font-size: 22px;"></h3>
-        <p id="boardWinnerSub" style="margin: 0; color: var(--muted); font-size: 13px;"></p>
-      </div>
-
-      <div id="boardPlayersGrid" class="players-grid board-grid"></div>
     </section>
 
-    <!-- 4. PHONE JOIN -->
-    <section id="screenPhoneJoin" class="card center-card hidden">
-      <h2 class="section-title" style="margin-bottom: 10px;">ODAYA KATIL</h2>
-      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-        <input id="phoneCodeInput" class="text-input" type="text" inputmode="numeric" maxlength="4" placeholder="4 haneli oda kodu" />
-        <button id="btnFetchRoom" class="btn-chip green" style="padding: 0 16px; white-space: nowrap;" type="button">BUL</button>
-      </div>
-      <div id="phoneNamePicker" class="hidden">
-        <p class="section-title" style="margin: 12px 0 8px;">ADINI SEÇ</p>
-        <div id="phoneNamesGrid" class="target-grid"></div>
-      </div>
-      <p id="phoneJoinHint" style="font-size: 12px; color: var(--muted); margin: 10px 0 0;">Tahta ekranında yazan 4 haneli oda kodunu girip BUL'a bas.</p>
-    </section>
-
-    <!-- 5. PHONE CONTROLLER -->
-    <section id="screenPhoneGame" class="card center-card hidden">
+    <!-- 4. PHONE: ROLE REVEAL -->
+    <section id="screenPPRole" class="card center-card hidden">
       <div class="section-head">
-        <div>
-          <span class="section-title">OYUNCU</span>
-          <div id="phonePlayerName" style="font-size: 18px; font-weight: 700; color: #fff;">-</div>
-        </div>
-        <span id="phoneAliveBadge" class="badge badge-alive">AKTİF</span>
+        <span class="section-title">GİZLİ ROLÜN</span>
+        <span id="ppRolePlayerName" class="mono" style="font-size: 13px; font-weight: 800; color: #fff;">-</span>
       </div>
-
-      <div id="phoneRoleCard" class="role-card">
-        <div class="mono" style="font-size: 11px; color: var(--muted);">GİZLİ ROL (GÖRMEK / GİZLEMEK İÇİN DOKUN)</div>
-        <div id="phoneRoleText" class="role-big">••••••</div>
-        <div id="phoneRoleDesc" style="font-size: 12px; color: var(--muted);">Rolün burada gizlenir</div>
+      <div id="ppRoleBox" class="role-reveal-box">
+        <div id="ppRoleIcon" class="role-icon-big">🛡️</div>
+        <h2 id="ppRoleTitle" class="role-title-big">ANTİVİRÜS</h2>
+        <p id="ppRoleObj" class="role-obj">Gece bir oyuncuyu koru.</p>
+        <div id="ppRoleAllies" class="mono" style="font-size: 12px; color: var(--hacker); margin-top: 4px;"></div>
       </div>
+      <button id="btnPPRoleHide" class="btn-green" type="button">GİZLE VE DEVRET</button>
+    </section>
 
-      <div id="phoneActionBox" style="margin-top: 16px;">
-        <h3 id="phoneActionTitle" class="section-title">BEKLENİYOR</h3>
-        <p id="phoneActionSub" style="font-size: 12px; color: var(--muted); margin: 6px 0 0;">Oyun başlaması bekleniyor...</p>
-        <div id="phoneTargetGrid" class="target-grid"></div>
-        <div id="phoneAnalystResult" class="log-item hidden" style="margin-top: 10px; border-color: var(--analyst); color: var(--analyst);"></div>
+    <!-- 5. PHONE: NIGHT ACTION -->
+    <section id="screenPPNight" class="card center-card hidden">
+      <div class="section-head">
+        <span id="ppNightTag" class="mono" style="font-size: 12px; font-weight: 800;">GECE AKSİYONU</span>
+        <span id="ppNightPlayer" class="mono" style="font-size: 13px; font-weight: 800; color: #fff;">-</span>
+      </div>
+      <p id="ppNightPrompt" style="font-size: 14px; color: var(--text); margin: 4px 0 8px; line-height: 1.45;"></p>
+      <div id="ppNightAllies" class="mono hidden" style="font-size: 12px; color: var(--hacker); margin-bottom: 8px;"></div>
+      <div id="ppNightTargets" class="target-grid"></div>
+      <div id="ppNightScanResult" class="scan-box hidden"></div>
+      <div id="ppNightTerminal" class="terminal-box hidden"></div>
+      <div style="margin-top: 16px;">
+        <button id="btnPPNightDone" class="btn-green" type="button">TAMAM, DEVRET</button>
       </div>
     </section>
-  </div>
 
-  <!-- SETTINGS MODAL -->
-  <div id="modalSettings" class="modal-backdrop">
-    <div class="modal-box">
-      <div class="section-head">
-        <h3 class="section-title" style="color: #fff;">FIREBASE AYARLARI</h3>
-        <button id="btnCloseSettings" class="btn-chip" type="button">KAPAT</button>
+    <!-- 6. PHONE: MORNING REPORT -->
+    <section id="screenPPMorning" class="card center-card hidden">
+      <div class="report-box">
+        <span class="lock-phase-pill" style="color: var(--analyst);">SABAH RAPORU</span>
+        <h2 id="ppMorningHeadline" class="report-headline">Gece raporu hazır.</h2>
+        <p id="ppMorningDetail" style="margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.5;"></p>
       </div>
-      <label class="section-title" for="firebaseUrlInput" style="display: block; margin-bottom: 6px;">Realtime Database URL</label>
-      <input id="firebaseUrlInput" class="text-input" type="url" placeholder="https://rootwille-default-rtdb.firebaseio.com" />
-      <p style="font-size: 11px; color: var(--muted); margin: 8px 0 14px;">
-        Harici SDK gerekmez; doğrudan REST (<span class="mono">fetch</span>) ile senkronize olur.
+      <button id="btnPPToDay" class="btn-primary" type="button">GÜNDÜZ &amp; OYLAMAYA GEÇ</button>
+    </section>
+
+    <!-- 7. PHONE: DAY & VOTING HUB -->
+    <section id="screenPPDay" class="card center-card hidden">
+      <div class="section-head">
+        <h2 id="ppDayTitle" class="section-title" style="color: var(--analyst);">GÜNDÜZ // TUR 1</h2>
+        <span id="ppDayAliveCount" class="mono" style="font-size: 11px; color: var(--engineer);">6 AKTİF</span>
+      </div>
+      <div id="ppDayPlayers" class="players-grid" style="margin-bottom: 16px;"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="btnStartSecretVote" class="btn-primary" type="button">GİZLİ OYLAMA (Sırayla)</button>
+        <button id="btnToggleOpenVote" class="btn-amber" type="button">AÇIK OYLAMA (Kartlara Dokun)</button>
+        <button id="btnSkipVoteToNight" class="btn-secondary" type="button">OYLAMA YAPMADAN GÜNÜ BİTİR</button>
+      </div>
+      <p id="ppOpenVoteHint" class="mono hidden" style="margin: 12px 0 0; font-size: 12px; color: var(--hacker); text-align: center;">
+        Atılacak oyuncunun kartına dokun!
       </p>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button id="btnSaveSettings" class="btn-primary" style="padding: 12px;" type="button">KAYDET VE TEST ET</button>
-        <button id="btnClearLocal" class="btn-danger" type="button">YEREL ÖNBELLEĞİ TEMİZLE</button>
+    </section>
+
+    <!-- 8. PHONE: SECRET VOTE ACTION -->
+    <section id="screenPPVote" class="card center-card hidden">
+      <div class="section-head">
+        <span class="mono" style="font-size: 12px; font-weight: 800; color: var(--analyst);">GİZLİ OYLAMA</span>
+        <span id="ppVotePlayer" class="mono" style="font-size: 13px; font-weight: 800; color: #fff;">-</span>
       </div>
-    </div>
+      <p style="font-size: 14px; color: var(--text); margin: 4px 0 8px;">Kimin sistemden atılmasını istiyorsun?</p>
+      <div id="ppVoteTargets" class="target-grid"></div>
+      <div style="margin-top: 16px;">
+        <button id="btnPPVoteConfirm" class="btn-green" type="button" disabled>OYU KAYDET VE DEVRET</button>
+      </div>
+    </section>
+
+    <!-- 9. PHONE: END OF DAY SUMMARY -->
+    <section id="screenPPVoteResult" class="card center-card hidden">
+      <div class="report-box" style="border-color: rgba(255, 176, 32, 0.5);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          <span id="ppEndDayBadge" class="lock-phase-pill" style="color: var(--analyst);">GÜN 1 BİTTİ</span>
+          <span id="ppSentBadge" class="badge-sent">Tahtaya Gönderildi ✓</span>
+        </div>
+        <h2 id="ppVoteResultHeadline" class="report-headline">-</h2>
+        <p id="ppVoteResultDetail" style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5;"></p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+        <div class="p-card" style="text-align: center; padding: 12px;">
+          <div class="mono" style="font-size: 11px; color: var(--muted);">AKTİF</div>
+          <div id="ppEndAliveCount" class="mono" style="font-size: 24px; font-weight: 800; color: var(--engineer);">0</div>
+        </div>
+        <div class="p-card" style="text-align: center; padding: 12px;">
+          <div class="mono" style="font-size: 11px; color: var(--muted);">OFFLINE / ATILDI</div>
+          <div id="ppEndOfflineCount" class="mono" style="font-size: 24px; font-weight: 800; color: var(--hacker);">0</div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button id="btnResendBoard" class="btn-secondary" type="button">TAHTAYA TEKRAR GÖNDER</button>
+        <button id="btnPPNextNight" class="btn-primary" type="button">GECE 2'YE GEÇ</button>
+      </div>
+    </section>
+
+    <!-- 10. PHONE: GAME OVER -->
+    <section id="screenPPGameOver" class="card center-card hidden">
+      <div id="ppWinBox" class="report-box" style="border-width: 2px;">
+        <div id="ppWinIcon" style="font-size: 46px; margin-bottom: 6px;">🏆</div>
+        <h2 id="ppWinTitle" class="report-headline" style="font-size: 26px;">OYUN BİTTİ</h2>
+        <p id="ppWinSub" style="margin: 0; font-size: 13.5px; color: var(--muted);"></p>
+      </div>
+      <p class="section-title" style="margin-bottom: 10px;">TÜM ROLLER AÇILDI</p>
+      <div id="ppGameOverRoles" class="players-grid" style="margin-bottom: 16px;"></div>
+      <button id="btnPPNewGame" class="btn-green" type="button">YENİ OYUN</button>
+    </section>
+
+    <!-- 11. SMARTBOARD: JOIN -->
+    <section id="screenBoardJoin" class="card center-card hidden">
+      <h2 class="section-title" style="color: var(--antivirus); margin-bottom: 8px;">TAHTA / TV EKRANI BAĞLANTISI</h2>
+      <p style="font-size: 13.5px; color: var(--muted); margin: 0 0 14px; line-height: 1.5;">
+        Telefondaki kurulum ekranında yazan <strong>4 haneli oda kodunu</strong> girin. Her gün bittiğinde özet bu ekranda otomatik açılır.
+      </p>
+      <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+        <input id="boardCodeInput" class="text-input" style="font-size: 22px; text-align: center; letter-spacing: 0.2em;" type="text" inputmode="numeric" maxlength="4" placeholder="1234" />
+        <button id="btnBoardConnect" class="btn-primary" style="width: auto; padding: 0 24px;" type="button">BAĞLAN</button>
+      </div>
+      <p id="boardJoinHint" class="mono" style="font-size: 11px; color: var(--muted); margin: 0;"></p>
+    </section>
+
+    <!-- 12. SMARTBOARD: WAITING -->
+    <section id="screenBoardWaiting" class="card hidden" style="text-align: center; padding: 64px 20px;">
+      <div class="lock-icon pulse" style="margin: 0 auto 18px; width: 88px; height: 88px; font-size: 40px;">📡</div>
+      <h2 id="boardWaitTitle" class="mono" style="font-size: 28px; color: var(--antivirus); margin: 0 0 10px;">BEKLENİYOR... (Oda: ----)</h2>
+      <p style="font-size: 16px; color: var(--muted); max-width: 520px; margin: 0 auto; line-height: 1.6;">
+        Oyuncular şu an tek telefon üzerinden oynuyor. Gün bittiğinde <strong>GÜN SONU ÖZETİ</strong> bu ekranda otomatik olarak belirecektir.
+      </p>
+    </section>
+
+    <!-- 13. SMARTBOARD: END OF DAY / GAME OVER REPORT -->
+    <section id="screenBoardReport" class="hidden" style="display: flex; flex-direction: column; gap: 16px;">
+      <div id="boardHeroBox" class="board-hero">
+        <span id="boardDayBadge" class="board-day-badge">GÜN 1 BİTTİ</span>
+        <h2 id="boardHeadline" class="board-headline">-</h2>
+        <p id="boardDetail" style="margin: 0; font-size: 17px; color: var(--muted); line-height: 1.5;"></p>
+      </div>
+
+      <div class="board-counters">
+        <div class="card" style="text-align: center; padding: 18px;">
+          <div class="mono" style="font-size: 13px; color: var(--muted); letter-spacing: 0.08em;">AKTİF OYUNCU</div>
+          <div id="boardAliveCount" class="board-counter-num text-engineer">0</div>
+        </div>
+        <div class="card" style="text-align: center; padding: 18px;">
+          <div class="mono" style="font-size: 13px; color: var(--muted); letter-spacing: 0.08em;">OFFLINE / ATILDI</div>
+          <div id="boardOfflineCount" class="board-counter-num text-hacker">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <h3 id="boardPlayersTitle" class="section-title" style="font-size: 13px; color: #fff;">OYUNCU DURUMLARI</h3>
+          <span id="boardUpdatedAt" class="mono" style="font-size: 11px; color: var(--muted);">-</span>
+        </div>
+        <div id="boardPlayersGrid" class="players-grid board-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title" style="font-size: 13px; color: #fff; margin-bottom: 10px;">BUGÜNÜN OLAY KAYDI</h3>
+        <div id="boardTimeline"></div>
+      </div>
+    </section>
   </div>
 
   <!-- LOG MODAL -->
@@ -709,103 +987,108 @@
     </div>
   </div>
 
+  <!-- SETTINGS MODAL -->
+  <div id="modalSettings" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-head">
+        <h3 class="section-title" style="color: #fff;">SENKRON AYARLARI</h3>
+        <button id="btnCloseSettings" class="btn-chip" type="button">KAPAT</button>
+      </div>
+      <label class="section-title" for="firebaseUrlInput" style="display: block; margin-bottom: 6px;">Firebase Realtime DB URL</label>
+      <input id="firebaseUrlInput" class="text-input" type="url" placeholder="https://proje-default-rtdb.firebaseio.com" />
+      <p style="font-size: 11.5px; color: var(--muted); margin: 8px 0 14px; line-height: 1.45;">
+        Farklı cihazlarda (Telefon → Akıllı Tahta) senkron için Firebase RTDB URL'nizi hem telefona hem tahtaya bir kez yapıştırın. Boş bırakılırsa aynı cihazda iki sekme arasında otomatik çalışır.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button id="btnSaveSettings" class="btn-primary" style="padding: 12px;" type="button">KAYDET</button>
+        <button id="btnClearLocal" class="btn-danger" type="button">KAYITLI OYUNU SİL</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
     (function () {
       "use strict";
 
-      const DEFAULT_FIREBASE_URL = "https://rootwille-default-rtdb.firebaseio.com";
-      const STORAGE_URL_KEY = "rootville_firebase_url";
+      const STORAGE_URL_KEY = "rootville_rtdb_url";
+      const PP_STORAGE_KEY = "rootville_pp_hybrid";
+      const SUMMARY_PREFIX = "rootville_board_summary_";
       const DEFAULT_PLAYERS = ["Yusuf", "Ali", "Can", "Emre", "Burak", "Mert"];
 
       const ROLE_META = {
         Hacker: {
+          icon: "☠️",
           color: "#ff3b5c",
-          team: "hacker",
-          desc: "Gece bir oyuncuyu devre dışı bırakmak için hedef seç."
+          obj: "Gece takım arkadaşlarınla birlikte bir oyuncuyu sistemden düşür. Gündüz kimliğini gizle!"
         },
-        Antivirüs: {
+        "Antivirüs": {
+          icon: "🛡️",
           color: "#00e5ff",
-          team: "system",
-          desc: "Gece bir oyuncuyu siber saldırıya karşı koru."
+          obj: "Her gece bir oyuncuyu (kendin dahil) hacker saldırısına karşı koru."
         },
         Analist: {
+          icon: "🔍",
           color: "#ffb020",
-          team: "system",
-          desc: "Gece bir oyuncuyu tara: Hacker mı yoksa Sistem mi öğren."
+          obj: "Her gece bir oyuncuyu tara: HACKER mı yoksa TEMİZ mi hemen öğren."
         },
-        Mühendis: {
+        "Mühendis": {
+          icon: "⚙️",
           color: "#00e676",
-          team: "system",
-          desc: "Gündüz tartışmasında ipuçlarını analiz et ve doğru oyu ver."
+          obj: "Gece sistem loglarını gözlemle, gündüz oylamasında doğru şüpheliyi bul."
         }
       };
 
-      const app = {
-        mode: null, // "board" | "phone"
-        roomCode: "",
-        playerName: "",
-        roleRevealed: false,
-        state: null,
-        pollTimer: null,
-        firebaseUrl: (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_FIREBASE_URL).replace(/\/+$/, "")
-      };
+      const ENGINEER_LOGS = [
+        "> [SYS] Ağ trafiğinde olağan dışı paket artışı tespit edildi.",
+        "> [SYS] Güvenlik duvarı port 443 üzerinde tarama sinyali yakaladı.",
+        "> [SYS] Bir oturum kimliği kısa süreliğine klonlanmaya çalışıldı.",
+        "> [SYS] Kernel bütünlük kontrolü tamamlandı. Şüpheli gecikme var.",
+        "> [SYS] Yedek sunucu bağlantısı stabil. Sabah oylaması kritik!"
+      ];
 
-      function $(id) {
-        return document.getElementById(id);
-      }
+      function $(id) { return document.getElementById(id); }
 
       function showToast(msg) {
         const el = $("toast");
         el.textContent = msg;
         el.style.display = "block";
         clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => {
-          el.style.display = "none";
-        }, 2600);
+        showToast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
       }
 
       function setSyncStatus(kind, label) {
         const dot = $("syncDot");
-        const txt = $("syncText");
         dot.classList.remove("syncing", "offline");
         if (kind === "syncing") dot.classList.add("syncing");
         if (kind === "offline") dot.classList.add("offline");
-        txt.textContent = label;
+        $("syncText").textContent = label;
       }
 
-      function generateRoomCode() {
+      function getDbUrl() {
+        return (localStorage.getItem(STORAGE_URL_KEY) || "").trim().replace(/\/+$/, "");
+      }
+
+      function genRoomCode() {
         return String(Math.floor(1000 + Math.random() * 9000));
       }
 
-      function storageKey(code) {
-        return "rootville_room_" + code;
-      }
-
-      function loadLocalRoom(code) {
-        try {
-          const raw = localStorage.getItem(storageKey(code));
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-          return null;
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
         }
-      }
-
-      function saveLocalRoom(code, state) {
-        try {
-          localStorage.setItem(storageKey(code), JSON.stringify(state));
-        } catch (e) {
-          // ignore storage quota errors
-        }
+        return a;
       }
 
       function calcRoleList(count) {
-        const safeCount = Math.max(4, Math.min(12, count));
-        const hackers = safeCount >= 9 ? 3 : safeCount >= 6 ? 2 : 1;
+        const safe = Math.max(4, Math.min(12, count));
+        const hackers = safe >= 9 ? 3 : safe >= 6 ? 2 : 1;
         const antivirus = 1;
-        const analyst = safeCount >= 5 ? 1 : 0;
-        const engineers = Math.max(1, safeCount - hackers - antivirus - analyst);
+        const analyst = safe >= 5 ? 1 : 0;
+        const engineers = Math.max(1, safe - hackers - antivirus - analyst);
         const list = [];
         for (let i = 0; i < hackers; i++) list.push("Hacker");
         for (let i = 0; i < antivirus; i++) list.push("Antivirüs");
@@ -814,167 +1097,215 @@
         return list;
       }
 
-      function shuffle(arr) {
-        const a = arr.slice();
-        for (let i = a.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = a[i];
-          a[i] = a[j];
-          a[j] = tmp;
-        }
-        return a;
+      function roleSummaryHtml(players) {
+        const list = calcRoleList(players.length);
+        const c = { Hacker: 0, "Antivirüs": 0, Analist: 0, "Mühendis": 0 };
+        list.forEach((r) => { c[r] = (c[r] || 0) + 1; });
+        return `
+          <span class="text-hacker">${c.Hacker} Hacker</span>
+          <span>·</span>
+          <span class="text-antivirus">${c["Antivirüs"]} Antivirüs</span>
+          <span>·</span>
+          <span class="text-analyst">${c.Analist} Analist</span>
+          <span>·</span>
+          <span class="text-engineer">${c["Mühendis"]} Mühendis</span>
+        `;
       }
 
-      function makeInitialState(code, players) {
+      function checkWin(players, aliveMap, assignments) {
+        let hackers = 0;
+        let others = 0;
+        players.forEach((p) => {
+          if (aliveMap[p] !== false) {
+            if (assignments[p] === "Hacker") hackers++;
+            else others++;
+          }
+        });
+        if (hackers === 0) return "GÜVENLİK EKİBİ KAZANDI!";
+        if (hackers >= others) return "HACKERLAR KAZANDI!";
+        return "";
+      }
+
+      const ALL_SCREENS = [
+        "screenEntry",
+        "screenPPSetup", "screenPPLock", "screenPPRole", "screenPPNight",
+        "screenPPMorning", "screenPPDay", "screenPPVote", "screenPPVoteResult", "screenPPGameOver",
+        "screenBoardJoin", "screenBoardWaiting", "screenBoardReport"
+      ];
+
+      function showScreen(id) {
+        ALL_SCREENS.forEach((s) => $(s).classList.toggle("hidden", s !== id));
+        $("btnHome").classList.toggle("hidden", id === "screenEntry");
+      }
+
+      /* ==========================================
+         SYNC TRANSPORT (RTDB REST + BroadcastChannel + localStorage)
+      ========================================== */
+      const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("rootville_board_sync") : null;
+
+      async function pushSummaryToBoard(code, summary) {
+        const key = SUMMARY_PREFIX + code;
+        try { localStorage.setItem(key, JSON.stringify(summary)); } catch (e) {}
+        if (bc) {
+          try { bc.postMessage({ code, summary }); } catch (e) {}
+        }
+
+        const dbUrl = getDbUrl();
+        if (!dbUrl) {
+          setSyncStatus("ok", "YEREL SENKRON ✓");
+          return "local";
+        }
+
+        setSyncStatus("syncing", "GÖNDERİLİYOR...");
+        try {
+          const r = await fetch(`${dbUrl}/rooms/${code}/summary.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(summary)
+          });
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          setSyncStatus("ok", "TAHTAYA GİTTİ ✓");
+          return "remote";
+        } catch (e) {
+          setSyncStatus("offline", "YEREL YEDEK");
+          return "fallback";
+        }
+      }
+
+      async function pullSummaryForBoard(code) {
+        const dbUrl = getDbUrl();
+        if (dbUrl) {
+          try {
+            const r = await fetch(`${dbUrl}/rooms/${code}/summary.json`, { cache: "no-store" });
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            const data = await r.json();
+            setSyncStatus("ok", "BAĞLI");
+            if (data && typeof data === "object") {
+              try { localStorage.setItem(SUMMARY_PREFIX + code, JSON.stringify(data)); } catch (e) {}
+              return data;
+            }
+          } catch (e) {
+            setSyncStatus("offline", "YEREL MOD");
+          }
+        } else {
+          setSyncStatus("ok", "YEREL DİNLEME");
+        }
+        try {
+          const raw = localStorage.getItem(SUMMARY_PREFIX + code);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* ==========================================
+         PHONE PASS & PLAY STATE
+      ========================================== */
+      let pp = null;
+      let ppOpenVoteActive = false;
+      let ppSelectedTarget = "";
+      let ppScanDone = false;
+
+      function createFreshPP(players) {
         return {
-          code: code,
-          players: players.slice(),
-          started: false,
-          phase: "lobby", // lobby | night | day | result | gameover
-          round: 0,
+          roomCode: genRoomCode(),
+          players: (players && players.length >= 4 ? players : DEFAULT_PLAYERS).slice(),
           assignments: {},
-          alive: Object.fromEntries(players.map((p) => [p, true])),
-          connected: {},
-          nightActions: {
-            hackerTargets: {},
-            protectTarget: "",
-            analystTarget: "",
-            analystResult: ""
-          },
+          alive: {},
+          round: 1,
+          phase: "setup",
+          turnOrder: [],
+          turnIndex: 0,
+          nightActions: { hackerTargets: {}, protectTarget: "", analystTarget: "" },
           votes: {},
-          lastEvent: "",
+          lastHeadline: "",
+          lastDetail: "",
           winner: "",
-          logs: ["[" + new Date().toLocaleTimeString("tr-TR") + "] Oda " + code + " oluşturuldu."],
+          logs: []
+        };
+      }
+
+      function savePP() {
+        if (!pp) return;
+        try { localStorage.setItem(PP_STORAGE_KEY, JSON.stringify(pp)); } catch (e) {}
+      }
+
+      function loadPP() {
+        try {
+          const raw = localStorage.getItem(PP_STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players)) return parsed;
+        } catch (e) {}
+        return null;
+      }
+
+      function ppLog(msg) {
+        if (!pp) return;
+        pp.logs.unshift(`[T${pp.round}] ${msg}`);
+        if (pp.logs.length > 60) pp.logs.length = 60;
+      }
+
+      function buildBoardSummaryPayload() {
+        const prefix = `[T${pp.round}]`;
+        const todayLogs = (pp.logs || []).filter((l) => l.startsWith(prefix)).slice(0, 6);
+        const playersStatus = pp.players.map((p) => {
+          const alive = pp.alive[p] !== false;
+          const reveal = !alive || pp.phase === "gameover";
+          return {
+            name: p,
+            alive,
+            role: reveal ? (pp.assignments[p] || "") : ""
+          };
+        });
+        const aliveCount = playersStatus.filter((p) => p.alive).length;
+        return {
+          code: pp.roomCode,
+          round: pp.round,
+          status: pp.phase === "gameover" ? "gameover" : "end_of_day",
+          winner: pp.winner || "",
+          headline: pp.lastHeadline || `Gün ${pp.round} sona erdi.`,
+          detail: pp.lastDetail || "",
+          aliveCount,
+          offlineCount: playersStatus.length - aliveCount,
+          players: playersStatus,
+          logs: todayLogs.length ? todayLogs : [`${prefix} Gün tamamlandı.`],
           updatedAt: Date.now()
         };
       }
 
-      async function pushRoomState(state) {
-        if (!state || !state.code) return;
-        state.updatedAt = Date.now();
-        saveLocalRoom(state.code, state);
-        setSyncStatus("syncing", "SENKRON...");
-        try {
-          const res = await fetch(`${app.firebaseUrl}/rooms/${state.code}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(state)
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          setSyncStatus("ok", "BAĞLI");
-        } catch (err) {
-          setSyncStatus("offline", "YEREL MOD");
+      async function sendCurrentDayToBoard(showFeedback) {
+        if (!pp) return;
+        const badge = $("ppSentBadge");
+        if (badge) badge.textContent = "Gönderiliyor...";
+        const res = await pushSummaryToBoard(pp.roomCode, buildBoardSummaryPayload());
+        if (badge) {
+          badge.textContent = res === "remote" ? "Tahtaya Gönderildi ✓" : "Gönderildi (Yerel) ✓";
+        }
+        if (showFeedback) {
+          showToast(res === "remote" ? "Özet tahtaya gönderildi!" : "Özet yerel senkrona kaydedildi.");
         }
       }
 
-      async function pullRoomState(code) {
-        if (!code) return null;
-        try {
-          const res = await fetch(`${app.firebaseUrl}/rooms/${code}.json`, {
-            cache: "no-store"
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
-          setSyncStatus("ok", "BAĞLI");
-          if (data && typeof data === "object" && Array.isArray(data.players)) {
-            saveLocalRoom(code, data);
-            return data;
-          }
-          return null;
-        } catch (err) {
-          setSyncStatus("offline", "YEREL MOD");
-          return loadLocalRoom(code);
-        }
-      }
-
-      function addLog(state, text) {
-        if (!Array.isArray(state.logs)) state.logs = [];
-        state.logs.unshift("[" + new Date().toLocaleTimeString("tr-TR") + "] " + text);
-        if (state.logs.length > 40) state.logs.length = 40;
-      }
-
-      function checkWinner(state) {
-        let aliveHackers = 0;
-        let aliveSystem = 0;
-        state.players.forEach((p) => {
-          if (state.alive && state.alive[p] !== false) {
-            if (state.assignments && state.assignments[p] === "Hacker") {
-              aliveHackers++;
-            } else {
-              aliveSystem++;
-            }
-          }
-        });
-        if (aliveHackers === 0) return "SİSTEM KAZANDI";
-        if (aliveHackers >= aliveSystem) return "HACKERLAR KAZANDI";
-        return "";
-      }
-
-      function startPolling() {
-        stopPolling();
-        app.pollTimer = setInterval(async () => {
-          if (!app.roomCode) return;
-          const remote = await pullRoomState(app.roomCode);
-          if (remote && (!app.state || (remote.updatedAt || 0) > (app.state.updatedAt || 0))) {
-            app.state = remote;
-            renderAll();
-          }
-        }, 1500);
-      }
-
-      function stopPolling() {
-        if (app.pollTimer) {
-          clearInterval(app.pollTimer);
-          app.pollTimer = null;
-        }
-      }
-
-      function showScreen(id) {
-        ["screenEntry", "screenBoardLobby", "screenBoardGame", "screenPhoneJoin", "screenPhoneGame"].forEach((s) => {
-          $(s).classList.toggle("hidden", s !== id);
-        });
-        $("btnHome").classList.toggle("hidden", id === "screenEntry");
-      }
-
-      function renderRoleSummary(players) {
-        const list = calcRoleList(players.length);
-        const counts = { Hacker: 0, Antivirüs: 0, Analist: 0, Mühendis: 0 };
-        list.forEach((r) => {
-          counts[r] = (counts[r] || 0) + 1;
-        });
-        $("roleSummary").innerHTML = `
-          <span class="text-hacker">${counts.Hacker} Hacker</span>
-          <span>·</span>
-          <span class="text-antivirus">${counts.Antivirüs} Antivirüs</span>
-          <span>·</span>
-          <span class="text-analyst">${counts.Analist} Analist</span>
-          <span>·</span>
-          <span class="text-engineer">${counts.Mühendis} Mühendis</span>
-        `;
-      }
-
-      function renderBoardLobby() {
-        if (!app.state) return;
-        $("lobbyCodeDisplay").textContent = app.roomCode;
-        $("topRoomLabel").textContent = "ODA " + app.roomCode;
-        $("lobbyPlayerCount").textContent = String(app.state.players.length);
-
-        const listEl = $("lobbyPlayersList");
-        listEl.innerHTML = "";
-        app.state.players.forEach((name, idx) => {
+      /* PHONE RENDERERS */
+      function renderPPSetup() {
+        $("topRoomLabel").textContent = "ODA " + pp.roomCode;
+        $("ppRoomCodeDisplay").textContent = pp.roomCode;
+        $("ppCount").textContent = String(pp.players.length);
+        const list = $("ppPlayersList");
+        list.innerHTML = "";
+        pp.players.forEach((name, idx) => {
           const wrap = document.createElement("div");
           wrap.className = "player-input-wrap";
 
-          const input = document.createElement("input");
-          input.type = "text";
-          input.value = name;
-          input.maxLength = 18;
-          input.addEventListener("change", () => {
-            const cleaned = input.value.trim() || ("Oyuncu " + (idx + 1));
-            app.state.players[idx] = cleaned;
-            app.state.alive = Object.fromEntries(app.state.players.map((p) => [p, true]));
-            pushRoomState(app.state);
-            renderBoardLobby();
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.maxLength = 18;
+          inp.value = name;
+          inp.addEventListener("change", () => {
+            pp.players[idx] = inp.value.trim() || ("Oyuncu " + (idx + 1));
+            savePP();
+            renderPPSetup();
           });
 
           const rm = document.createElement("button");
@@ -982,556 +1313,705 @@
           rm.className = "remove-x";
           rm.textContent = "×";
           rm.addEventListener("click", () => {
-            if (app.state.players.length <= 4) {
-              showToast("En az 4 oyuncu gerekli.");
-              return;
-            }
-            app.state.players.splice(idx, 1);
-            app.state.alive = Object.fromEntries(app.state.players.map((p) => [p, true]));
-            pushRoomState(app.state);
-            renderBoardLobby();
+            if (pp.players.length <= 4) return showToast("En az 4 oyuncu gerekli.");
+            pp.players.splice(idx, 1);
+            savePP();
+            renderPPSetup();
           });
 
-          wrap.appendChild(input);
+          wrap.appendChild(inp);
           wrap.appendChild(rm);
-          listEl.appendChild(wrap);
+          list.appendChild(wrap);
         });
-
-        renderRoleSummary(app.state.players);
+        $("ppRoleSummary").innerHTML = roleSummaryHtml(pp.players);
       }
 
-      function renderBoardGame() {
-        const st = app.state;
-        if (!st) return;
-        $("topRoomLabel").textContent = "ODA " + app.roomCode;
-
-        const titleEl = $("boardPhaseTitle");
-        const subEl = $("boardPhaseSub");
-        const advBtn = $("btnAdvancePhase");
-        const winBox = $("boardWinnerBox");
-
-        if (st.phase === "night") {
-          titleEl.textContent = `GECE — TUR ${st.round}`;
-          titleEl.className = "phase-name text-antivirus";
-          subEl.textContent = "Hackerlar, Antivirüs ve Analist telefonlarından hedef seçiyor.";
-          advBtn.textContent = "GÜNDÜZE GEÇ";
-          advBtn.disabled = false;
-          winBox.classList.add("hidden");
-        } else if (st.phase === "day") {
-          titleEl.textContent = `GÜNDÜZ / OYLAMA — TUR ${st.round}`;
-          titleEl.className = "phase-name text-analyst";
-          subEl.textContent = st.lastEvent || "Tartışın ve şüpheliyi oylayın.";
-          advBtn.textContent = "OYLAMAYI BİTİR";
-          advBtn.disabled = false;
-          winBox.classList.add("hidden");
-        } else if (st.phase === "result") {
-          titleEl.textContent = `SONUÇ — TUR ${st.round}`;
-          titleEl.className = "phase-name text-hacker";
-          subEl.textContent = st.lastEvent || "Oylama tamamlandı.";
-          advBtn.textContent = "YENİ GECE";
-          advBtn.disabled = false;
-          winBox.classList.add("hidden");
-        } else if (st.phase === "gameover") {
-          titleEl.textContent = "OYUN BİTTİ";
-          titleEl.className = "phase-name text-engineer";
-          subEl.textContent = st.lastEvent || "";
-          advBtn.textContent = "OYUN BİTTİ";
-          advBtn.disabled = true;
-          winBox.classList.remove("hidden");
-          $("boardWinnerTitle").textContent = st.winner || "OYUN SONA ERDİ";
-          $("boardWinnerTitle").style.color = (st.winner || "").includes("HACKER") ? "var(--hacker)" : "var(--engineer)";
-          $("boardWinnerSub").textContent = "Tüm roller aşağıda açıldı.";
+      function renderPPLock() {
+        const player = pp.turnOrder[pp.turnIndex];
+        $("ppLockProgress").textContent = `${pp.turnIndex + 1} / ${pp.turnOrder.length}`;
+        $("ppLockName").textContent = `Sıra: ${player}`;
+        if (pp.phase === "role_lock") {
+          $("ppLockPhase").textContent = "ROL DAĞITIMI";
+          $("ppLockPhase").style.color = "var(--antivirus)";
+          $("ppLockDesc").textContent = "Telefonu eline al ve kimseye gösterme. Gizli rolünü görmek için dokun.";
+          $("btnPPLockOpen").textContent = "ROLÜMÜ GÖR";
+        } else if (pp.phase === "night_lock") {
+          $("ppLockPhase").textContent = `GECE // TUR ${pp.round}`;
+          $("ppLockPhase").style.color = "var(--hacker)";
+          $("ppLockDesc").textContent = "Gece sıran geldi. Kimseye göstermeden paneli aç.";
+          $("btnPPLockOpen").textContent = "GECE PANELİNİ AÇ";
+        } else {
+          $("ppLockPhase").textContent = `GİZLİ OYLAMA // TUR ${pp.round}`;
+          $("ppLockPhase").style.color = "var(--analyst)";
+          $("ppLockDesc").textContent = "Gizli oyunu vermek için telefonu eline al ve kimseye gösterme.";
+          $("btnPPLockOpen").textContent = "OY PANELİNİ AÇ";
         }
+      }
 
-        // Vote tally
-        const tally = {};
-        let totalVotes = 0;
-        if (st.votes && typeof st.votes === "object") {
-          Object.values(st.votes).forEach((t) => {
-            if (t) {
-              tally[t] = (tally[t] || 0) + 1;
-              totalVotes++;
-            }
-          });
-        }
+      function renderPPRole() {
+        const player = pp.turnOrder[pp.turnIndex];
+        const role = pp.assignments[player] || "Mühendis";
+        const meta = ROLE_META[role];
+        $("ppRolePlayerName").textContent = player;
+        $("ppRoleBox").style.borderColor = meta.color;
+        $("ppRoleIcon").textContent = meta.icon;
+        $("ppRoleTitle").textContent = role.toUpperCase();
+        $("ppRoleTitle").style.color = meta.color;
+        $("ppRoleObj").textContent = meta.obj;
+        const peers = role === "Hacker" ? pp.players.filter((p) => p !== player && pp.assignments[p] === "Hacker") : [];
+        $("ppRoleAllies").textContent = role === "Hacker" ? (peers.length ? `Takım Arkadaşların: ${peers.join(", ")}` : "Tek Hacker sensin!") : "";
+      }
 
-        const grid = $("boardPlayersGrid");
+      function renderPPNight() {
+        const player = pp.turnOrder[pp.turnIndex];
+        const role = pp.assignments[player] || "Mühendis";
+        const meta = ROLE_META[role];
+        const aliveAll = pp.players.filter((p) => pp.alive[p] !== false);
+        const grid = $("ppNightTargets");
+        const scanBox = $("ppNightScanResult");
+        const termBox = $("ppNightTerminal");
+        const alliesEl = $("ppNightAllies");
+        const doneBtn = $("btnPPNightDone");
+
         grid.innerHTML = "";
-        st.players.forEach((p) => {
-          const isAlive = st.alive ? st.alive[p] !== false : true;
-          const isConnected = st.connected && st.connected[p];
-          const votes = tally[p] || 0;
-          const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-          const role = st.assignments ? st.assignments[p] : "";
-          const showRole = !isAlive || st.phase === "gameover";
+        scanBox.classList.add("hidden");
+        termBox.classList.add("hidden");
+        alliesEl.classList.add("hidden");
+        ppSelectedTarget = "";
+        ppScanDone = false;
 
+        $("ppNightTag").textContent = `GECE // ${role.toUpperCase()}`;
+        $("ppNightTag").style.color = meta.color;
+        $("ppNightPlayer").textContent = player;
+
+        if (role === "Hacker") {
+          const targets = aliveAll.filter((p) => pp.assignments[p] !== "Hacker");
+          const peers = aliveAll.filter((p) => p !== player && pp.assignments[p] === "Hacker");
+          if (peers.length) {
+            alliesEl.textContent = `Takım Arkadaşların: ${peers.join(", ")}`;
+            alliesEl.classList.remove("hidden");
+          }
+          $("ppNightPrompt").textContent = "Bu gece sistemden düşürmek istediğin hedefi seç:";
+          doneBtn.disabled = true;
+          doneBtn.textContent = "SALDIRIYI KAYDET VE DEVRET";
+          targets.forEach((t) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "target-btn"; btn.textContent = t;
+            btn.addEventListener("click", () => {
+              ppSelectedTarget = t;
+              grid.querySelectorAll("button").forEach((b) => b.classList.remove("hacker-sel"));
+              btn.classList.add("hacker-sel");
+              doneBtn.disabled = false;
+            });
+            grid.appendChild(btn);
+          });
+        } else if (role === "Antivirüs") {
+          $("ppNightPrompt").textContent = "Bu gece hacker saldırısına karşı koruyacağın oyuncuyu seç:";
+          doneBtn.disabled = true;
+          doneBtn.textContent = "KORUMAYI KAYDET VE DEVRET";
+          aliveAll.forEach((t) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "target-btn"; btn.textContent = t === player ? `${t} (Kendin)` : t;
+            btn.addEventListener("click", () => {
+              ppSelectedTarget = t;
+              grid.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+              btn.classList.add("selected");
+              doneBtn.disabled = false;
+            });
+            grid.appendChild(btn);
+          });
+        } else if (role === "Analist") {
+          const targets = aliveAll.filter((p) => p !== player);
+          $("ppNightPrompt").textContent = "Taramak istediğin oyuncuyu seç (sonuç hemen görünür):";
+          doneBtn.disabled = true;
+          doneBtn.textContent = "TAMAM, DEVRET";
+          targets.forEach((t) => {
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.className = "target-btn"; btn.textContent = t;
+            btn.addEventListener("click", () => {
+              if (ppScanDone) return;
+              ppScanDone = true;
+              ppSelectedTarget = t;
+              const isHacker = pp.assignments[t] === "Hacker";
+              scanBox.textContent = isHacker ? `${t}: HACKER!` : `${t}: TEMİZ`;
+              scanBox.className = "scan-box " + (isHacker ? "danger" : "clean");
+              grid.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+              btn.classList.add("selected");
+              doneBtn.disabled = false;
+            });
+            grid.appendChild(btn);
+          });
+        } else {
+          $("ppNightPrompt").textContent = "Gece sistem gözlemin aşağıda. Okuduktan sonra telefonu devret:";
+          termBox.textContent = ENGINEER_LOGS[Math.floor(Math.random() * ENGINEER_LOGS.length)];
+          termBox.classList.remove("hidden");
+          doneBtn.disabled = false;
+          doneBtn.textContent = "TAMAM, DEVRET";
+        }
+      }
+
+      function resolveNight() {
+        const targets = Object.values(pp.nightActions.hackerTargets || {}).filter(Boolean);
+        let chosen = "";
+        if (targets.length) {
+          const counts = {};
+          targets.forEach((t) => { counts[t] = (counts[t] || 0) + 1; });
+          const max = Math.max(...Object.values(counts));
+          const top = Object.keys(counts).filter((k) => counts[k] === max);
+          chosen = top[Math.floor(Math.random() * top.length)];
+        }
+        const prot = pp.nightActions.protectTarget || "";
+
+        if (!chosen) {
+          pp.lastHeadline = "Gece sakin geçti — kimse elenmedi!";
+          pp.lastDetail = "Hackerlar bu gece aktif bir saldırı seçmedi.";
+        } else if (chosen === prot) {
+          pp.lastHeadline = "Antivirüs saldırıyı engelledi!";
+          pp.lastDetail = `${chosen} koruma altında olduğu için sistemden düşmedi.`;
+        } else {
+          pp.alive[chosen] = false;
+          pp.lastHeadline = `${chosen} gece sistemden düşürüldü!`;
+          pp.lastDetail = `Açılan rol: ${pp.assignments[chosen]}.`;
+        }
+        ppLog(pp.lastHeadline);
+
+        const win = checkWin(pp.players, pp.alive, pp.assignments);
+        if (win) {
+          pp.winner = win;
+          pp.phase = "gameover";
+          ppLog(win);
+          savePP();
+          renderPPView();
+          sendCurrentDayToBoard(false);
+        } else {
+          pp.phase = "morning";
+          savePP();
+          renderPPView();
+        }
+      }
+
+      function renderPPMorning() {
+        $("ppMorningHeadline").textContent = pp.lastHeadline;
+        $("ppMorningDetail").textContent = pp.lastDetail;
+      }
+
+      function renderPPDay() {
+        const aliveList = pp.players.filter((p) => pp.alive[p] !== false);
+        $("ppDayTitle").textContent = `GÜNDÜZ // TUR ${pp.round}`;
+        $("ppDayAliveCount").textContent = `${aliveList.length} AKTİF`;
+        $("btnToggleOpenVote").textContent = ppOpenVoteActive ? "AÇIK OYLAMAYI İPTAL ET" : "AÇIK OYLAMA (Kartlara Dokun)";
+        $("ppOpenVoteHint").classList.toggle("hidden", !ppOpenVoteActive);
+
+        const grid = $("ppDayPlayers");
+        grid.innerHTML = "";
+        pp.players.forEach((p) => {
+          const isAlive = pp.alive[p] !== false;
           const card = document.createElement("div");
-          card.className = "p-card" + (isAlive ? "" : " dead");
-
-          const badgeClass = !isAlive ? "badge-dead" : (isConnected ? "badge-alive" : "badge-offline");
-          const badgeText = !isAlive ? "ATILDI" : (isConnected ? "AKTİF" : "OFFLINE");
-
+          card.className = "p-card" + (isAlive ? "" : " dead") + (isAlive && ppOpenVoteActive ? " clickable" : "");
           card.innerHTML = `
             <div class="p-card-top">
-              <span class="p-name">${escapeHtml(p)}</span>
-              <span class="badge ${badgeClass}">${badgeText}</span>
+              <span class="p-name">${p}</span>
+              <span class="badge ${isAlive ? "badge-alive" : "badge-dead"}">${isAlive ? "AKTİF" : "ATILDI"}</span>
             </div>
-            <div class="mono" style="font-size: 12px; color: ${showRole && ROLE_META[role] ? ROLE_META[role].color : "var(--muted)"};">
-              ${showRole && role ? "ROL: " + escapeHtml(role) : "ROL: GİZLİ"}
+            <div class="mono" style="font-size: 11px; color: ${isAlive ? "var(--muted)" : ROLE_META[pp.assignments[p]].color};">
+              ${isAlive ? "ROL: GİZLİ" : "ROL: " + pp.assignments[p]}
             </div>
-            <div class="vote-bar-wrap">
-              <div class="vote-bar-fill" style="width: ${pct}%;"></div>
+          `;
+          if (isAlive && ppOpenVoteActive) {
+            card.addEventListener("click", () => {
+              ppOpenVoteActive = false;
+              finishDayWithElimination(p, "Açık oylama sonucu");
+            });
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function renderPPVote() {
+        const voter = pp.turnOrder[pp.turnIndex];
+        $("ppVotePlayer").textContent = voter;
+        const grid = $("ppVoteTargets");
+        grid.innerHTML = "";
+        ppSelectedTarget = "";
+        $("btnPPVoteConfirm").disabled = true;
+
+        pp.players.filter((p) => p !== voter && pp.alive[p] !== false).forEach((t) => {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "target-btn"; btn.textContent = t;
+          btn.addEventListener("click", () => {
+            ppSelectedTarget = t;
+            grid.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            $("btnPPVoteConfirm").disabled = false;
+          });
+          grid.appendChild(btn);
+        });
+
+        const passBtn = document.createElement("button");
+        passBtn.type = "button"; passBtn.className = "target-btn pass-btn"; passBtn.textContent = "PAS GEÇ (Kimseye oy verme)";
+        passBtn.addEventListener("click", () => {
+          ppSelectedTarget = "PAS";
+          grid.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+          passBtn.classList.add("selected");
+          $("btnPPVoteConfirm").disabled = false;
+        });
+        grid.appendChild(passBtn);
+      }
+
+      function resolveSecretVotes() {
+        const counts = {};
+        Object.values(pp.votes || {}).forEach((t) => {
+          if (t && t !== "PAS") counts[t] = (counts[t] || 0) + 1;
+        });
+        const keys = Object.keys(counts);
+        if (!keys.length) {
+          pp.lastHeadline = "KİMSE ELENMEDİ (Herkes PAS geçti)";
+          pp.lastDetail = "Sistem yeni geceye hazır.";
+          ppLog(pp.lastHeadline);
+          pp.phase = "vote_result";
+          savePP();
+          renderPPView();
+          sendCurrentDayToBoard(false);
+          return;
+        }
+        const max = Math.max(...Object.values(counts));
+        const top = keys.filter((k) => counts[k] === max);
+        if (top.length > 1) {
+          pp.lastHeadline = "KİMSE ELENMEDİ (Oylar berabere)";
+          pp.lastDetail = `Eşit oy alanlar: ${top.join(", ")} (${max} oy).`;
+          ppLog(pp.lastHeadline);
+          pp.phase = "vote_result";
+          savePP();
+          renderPPView();
+          sendCurrentDayToBoard(false);
+          return;
+        }
+        finishDayWithElimination(top[0], `Gizli oylama (${max} oy)`);
+      }
+
+      function finishDayWithElimination(name, reason) {
+        pp.alive[name] = false;
+        pp.lastHeadline = `${name} ATILDI / OFFLINE!`;
+        pp.lastDetail = `${reason} · Açılan rol: ${pp.assignments[name]}.`;
+        ppLog(`${pp.lastHeadline} (${pp.assignments[name]})`);
+
+        const win = checkWin(pp.players, pp.alive, pp.assignments);
+        if (win) {
+          pp.winner = win;
+          pp.phase = "gameover";
+          ppLog(win);
+        } else {
+          pp.phase = "vote_result";
+        }
+        savePP();
+        renderPPView();
+        sendCurrentDayToBoard(false);
+      }
+
+      function renderPPVoteResult() {
+        $("ppEndDayBadge").textContent = `GÜN ${pp.round} BİTTİ`;
+        $("ppVoteResultHeadline").textContent = pp.lastHeadline;
+        $("ppVoteResultDetail").textContent = pp.lastDetail;
+        const alive = pp.players.filter((p) => pp.alive[p] !== false).length;
+        $("ppEndAliveCount").textContent = String(alive);
+        $("ppEndOfflineCount").textContent = String(pp.players.length - alive);
+        $("btnPPNextNight").textContent = `GECE ${pp.round + 1}'E GEÇ`;
+      }
+
+      function renderPPGameOver() {
+        const isHackerWin = (pp.winner || "").includes("HACKER");
+        $("ppWinBox").style.borderColor = isHackerWin ? "var(--hacker)" : "var(--engineer)";
+        $("ppWinIcon").textContent = isHackerWin ? "☠️" : "🛡️";
+        $("ppWinTitle").textContent = pp.winner;
+        $("ppWinTitle").style.color = isHackerWin ? "var(--hacker)" : "var(--engineer)";
+        $("ppWinSub").textContent = pp.lastHeadline;
+        const grid = $("ppGameOverRoles");
+        grid.innerHTML = "";
+        pp.players.forEach((p) => {
+          const role = pp.assignments[p];
+          const meta = ROLE_META[role];
+          const alive = pp.alive[p] !== false;
+          const card = document.createElement("div");
+          card.className = "p-card" + (alive ? "" : " dead");
+          card.style.borderColor = meta.color;
+          card.innerHTML = `
+            <div class="p-card-top">
+              <span class="p-name">${p}</span>
+              <span class="badge ${alive ? "badge-alive" : "badge-dead"}">${alive ? "HAYATTA" : "ELENDİ"}</span>
             </div>
-            <div class="vote-meta">
-              <span>${votes} oy</span>
-              <span>%${pct}</span>
-            </div>
+            <div class="mono" style="font-size: 13px; font-weight: 800; color: ${meta.color};">${meta.icon} ${role}</div>
           `;
           grid.appendChild(card);
         });
       }
 
-      function renderPhoneGame() {
-        const st = app.state;
-        if (!st || !app.playerName) return;
-        $("topRoomLabel").textContent = "ODA " + app.roomCode;
-        $("phonePlayerName").textContent = app.playerName;
+      function renderPPView() {
+        if (!pp) return;
+        $("topRoomLabel").textContent = "ODA " + pp.roomCode;
+        if (pp.phase === "setup") { showScreen("screenPPSetup"); renderPPSetup(); }
+        else if (pp.phase === "role_lock" || pp.phase === "night_lock" || pp.phase === "vote_lock") { showScreen("screenPPLock"); renderPPLock(); }
+        else if (pp.phase === "role_show") { showScreen("screenPPRole"); renderPPRole(); }
+        else if (pp.phase === "night_act") { showScreen("screenPPNight"); renderPPNight(); }
+        else if (pp.phase === "morning") { showScreen("screenPPMorning"); renderPPMorning(); }
+        else if (pp.phase === "day") { showScreen("screenPPDay"); renderPPDay(); }
+        else if (pp.phase === "vote_act") { showScreen("screenPPVote"); renderPPVote(); }
+        else if (pp.phase === "vote_result") { showScreen("screenPPVoteResult"); renderPPVoteResult(); }
+        else if (pp.phase === "gameover") { showScreen("screenPPGameOver"); renderPPGameOver(); }
+      }
 
-        const isAlive = st.alive ? st.alive[app.playerName] !== false : true;
-        const badge = $("phoneAliveBadge");
-        badge.textContent = isAlive ? "AKTİF" : "ATILDI";
-        badge.className = "badge " + (isAlive ? "badge-alive" : "badge-dead");
+      function startNextNight() {
+        pp.round++;
+        pp.nightActions = { hackerTargets: {}, protectTarget: "", analystTarget: "" };
+        pp.votes = {};
+        pp.turnOrder = pp.players.filter((p) => pp.alive[p] !== false);
+        pp.turnIndex = 0;
+        pp.phase = "night_lock";
+        savePP();
+        renderPPView();
+      }
 
-        const myRole = st.assignments && st.assignments[app.playerName] ? st.assignments[app.playerName] : "";
-        const roleMeta = ROLE_META[myRole] || { color: "#fff", desc: "Oyun başladığında rolün burada görünecek." };
-        if (app.roleRevealed && myRole) {
-          $("phoneRoleText").textContent = myRole.toUpperCase();
-          $("phoneRoleText").style.color = roleMeta.color;
-          $("phoneRoleDesc").textContent = roleMeta.desc;
+      /* ==========================================
+         SMARTBOARD LISTENER & RENDERER
+      ========================================== */
+      let boardCode = "";
+      let boardPollTimer = null;
+      let boardLastUpdated = 0;
+
+      function stopBoardListener() {
+        if (boardPollTimer) { clearInterval(boardPollTimer); boardPollTimer = null; }
+      }
+
+      function renderBoardSummary(sum) {
+        if (!sum) return;
+        showScreen("screenBoardReport");
+        const isOver = sum.status === "gameover";
+        const hero = $("boardHeroBox");
+        if (isOver) {
+          const hackerWin = (sum.winner || "").includes("HACKER");
+          hero.style.borderColor = hackerWin ? "var(--hacker)" : "var(--engineer)";
+          $("boardDayBadge").textContent = "OYUN BİTTİ";
+          $("boardDayBadge").style.color = hackerWin ? "var(--hacker)" : "var(--engineer)";
+          $("boardHeadline").textContent = sum.winner || "OYUN BİTTİ";
+          $("boardDetail").textContent = sum.headline || "";
+          $("boardPlayersTitle").textContent = "TÜM ROLLER AÇILDI";
         } else {
-          $("phoneRoleText").textContent = "••••••";
-          $("phoneRoleText").style.color = "#fff";
-          $("phoneRoleDesc").textContent = myRole ? "Rolünü görmek için dokun" : "Oyun başlaması bekleniyor";
+          hero.style.borderColor = "rgba(255, 176, 32, 0.55)";
+          $("boardDayBadge").textContent = `GÜN ${sum.round} BİTTİ`;
+          $("boardDayBadge").style.color = "var(--analyst)";
+          $("boardHeadline").textContent = sum.headline || `Gün ${sum.round} tamamlandı`;
+          $("boardDetail").textContent = sum.detail || "";
+          $("boardPlayersTitle").textContent = "OYUNCU DURUMLARI";
         }
 
-        const titleEl = $("phoneActionTitle");
-        const subEl = $("phoneActionSub");
-        const gridEl = $("phoneTargetGrid");
-        const resEl = $("phoneAnalystResult");
-        gridEl.innerHTML = "";
-        resEl.classList.add("hidden");
+        $("boardAliveCount").textContent = String(sum.aliveCount ?? 0);
+        $("boardOfflineCount").textContent = String(sum.offlineCount ?? 0);
+        $("boardUpdatedAt").textContent = new Date(sum.updatedAt || Date.now()).toLocaleTimeString("tr-TR");
 
-        if (!st.started || st.phase === "lobby") {
-          titleEl.textContent = "LOBİDE BEKLENİYOR";
-          subEl.textContent = "Tahta ekranından OYUNU BAŞLAT butonuna basılması bekleniyor.";
-          return;
-        }
+        const grid = $("boardPlayersGrid");
+        grid.innerHTML = "";
+        (sum.players || []).forEach((p) => {
+          const meta = p.role ? ROLE_META[p.role] : null;
+          const card = document.createElement("div");
+          card.className = "p-card" + (p.alive ? "" : " dead");
+          if (isOver && meta) card.style.borderColor = meta.color;
+          card.innerHTML = `
+            <div class="p-card-top">
+              <span class="p-name" style="font-size: 20px;">${p.name}</span>
+              <span class="badge ${p.alive ? "badge-alive" : "badge-dead"}" style="font-size: 11px;">${p.alive ? "AKTİF" : "OFFLINE"}</span>
+            </div>
+            <div class="mono" style="font-size: 13px; font-weight: 700; color: ${meta ? meta.color : "var(--muted)"};">
+              ${meta ? `${meta.icon} ${p.role}` : "ROL: GİZLİ"}
+            </div>
+          `;
+          grid.appendChild(card);
+        });
 
-        if (st.phase === "gameover") {
-          titleEl.textContent = st.winner || "OYUN BİTTİ";
-          subEl.textContent = st.lastEvent || "Yeni oyun için tahta ekranını kontrol et.";
-          return;
-        }
+        const tl = $("boardTimeline");
+        tl.innerHTML = "";
+        (sum.logs || []).forEach((l) => {
+          const item = document.createElement("div");
+          item.className = "log-item";
+          item.style.fontSize = "14px";
+          item.textContent = l;
+          tl.appendChild(item);
+        });
+      }
 
-        if (!isAlive) {
-          titleEl.textContent = "DEVRE DIŞISIN";
-          subEl.textContent = "Oyundan elendin. Tahta ekranından oyunu izleyebilirsin.";
-          return;
-        }
+      function startBoardListener(code) {
+        stopBoardListener();
+        boardCode = code;
+        boardLastUpdated = 0;
+        $("topRoomLabel").textContent = "TAHTA · " + code;
+        $("boardWaitTitle").textContent = `BEKLENİYOR... (Oda: ${code})`;
+        showScreen("screenBoardWaiting");
 
-        const aliveOthers = st.players.filter((p) => p !== app.playerName && (st.alive ? st.alive[p] !== false : true));
-
-        if (st.phase === "night") {
-          const na = st.nightActions || {};
-          if (myRole === "Hacker") {
-            titleEl.textContent = "GECE AKSİYONU — HEDEF SEÇ";
-            subEl.textContent = "Sızmak / elemek istediğin oyuncuyu seç:";
-            const selected = (na.hackerTargets && na.hackerTargets[app.playerName]) || "";
-            renderTargetButtons(gridEl, aliveOthers, selected, (target) => {
-              if (!st.nightActions) st.nightActions = {};
-              if (!st.nightActions.hackerTargets) st.nightActions.hackerTargets = {};
-              st.nightActions.hackerTargets[app.playerName] = target;
-              pushRoomState(st);
-              renderPhoneGame();
-              showToast("Hedef seçildi: " + target);
-            });
-          } else if (myRole === "Antivirüs") {
-            titleEl.textContent = "GECE AKSİYONU — KORU";
-            subEl.textContent = "Bu gece koruyacağın oyuncuyu seç:";
-            const allAlive = st.players.filter((p) => (st.alive ? st.alive[p] !== false : true));
-            renderTargetButtons(gridEl, allAlive, na.protectTarget || "", (target) => {
-              if (!st.nightActions) st.nightActions = {};
-              st.nightActions.protectTarget = target;
-              pushRoomState(st);
-              renderPhoneGame();
-              showToast("Koruma seçildi: " + target);
-            });
-          } else if (myRole === "Analist") {
-            titleEl.textContent = "GECE AKSİYONU — TARA";
-            subEl.textContent = "Rol takımını öğrenmek istediğin oyuncuyu seç:";
-            renderTargetButtons(gridEl, aliveOthers, na.analystTarget || "", (target) => {
-              const targetRole = st.assignments ? st.assignments[target] : "";
-              const teamLabel = targetRole === "Hacker" ? "HACKER (TEHLİKELİ)" : "SİSTEM (GÜVENLİ)";
-              if (!st.nightActions) st.nightActions = {};
-              st.nightActions.analystTarget = target;
-              st.nightActions.analystResult = `${target}: ${teamLabel}`;
-              pushRoomState(st);
-              renderPhoneGame();
-            });
-            if (na.analystResult) {
-              resEl.textContent = "TARAMA SONUCU → " + na.analystResult;
-              resEl.classList.remove("hidden");
-            }
-          } else {
-            titleEl.textContent = "GECE GÖZLEMİ";
-            subEl.textContent = "Mühendis olarak gece aksiyonun yok. Gündüz oylamasını bekle.";
+        const check = async () => {
+          if (!boardCode) return;
+          const data = await pullSummaryForBoard(boardCode);
+          if (data && (data.updatedAt || 0) > boardLastUpdated) {
+            boardLastUpdated = data.updatedAt || Date.now();
+            renderBoardSummary(data);
           }
-        } else if (st.phase === "day") {
-          titleEl.textContent = "GÜNDÜZ OYLAMASI";
-          subEl.textContent = "Atılmasını istediğin oyuncuya oy ver:";
-          const myVote = (st.votes && st.votes[app.playerName]) || "";
-          renderTargetButtons(gridEl, aliveOthers, myVote, (target) => {
-            if (!st.votes) st.votes = {};
-            st.votes[app.playerName] = target;
-            pushRoomState(st);
-            renderPhoneGame();
-            showToast("Oy verildi: " + target);
-          });
-        } else if (st.phase === "result") {
-          titleEl.textContent = "TUR SONUCU";
-          subEl.textContent = st.lastEvent || "Yeni tur bekleniyor.";
-        }
-      }
-
-      function renderTargetButtons(container, targets, selected, onPick) {
-        targets.forEach((name) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "target-btn" + (selected === name ? " selected" : "");
-          btn.textContent = name;
-          btn.addEventListener("click", () => onPick(name));
-          container.appendChild(btn);
-        });
-      }
-
-      function renderLogModal() {
-        const list = $("logList");
-        list.innerHTML = "";
-        const logs = (app.state && app.state.logs) || ["Henüz olay kaydı yok."];
-        logs.forEach((line) => {
-          const div = document.createElement("div");
-          div.className = "log-item";
-          div.textContent = line;
-          list.appendChild(div);
-        });
-      }
-
-      function renderAll() {
-        if (app.mode === "board" && app.state) {
-          if (app.state.started && app.state.phase !== "lobby") {
-            showScreen("screenBoardGame");
-            renderBoardGame();
-          } else {
-            showScreen("screenBoardLobby");
-            renderBoardLobby();
-          }
-        } else if (app.mode === "phone" && app.playerName && app.state) {
-          showScreen("screenPhoneGame");
-          renderPhoneGame();
-        }
-      }
-
-      function startGameNow() {
-        if (!app.state) return;
-        const cleanPlayers = app.state.players
-          .map((p) => String(p || "").trim())
-          .filter(Boolean);
-
-        if (cleanPlayers.length < 4) {
-          showToast("Oyunu başlatmak için en az 4 oyuncu gerekli.");
-          return;
-        }
-
-        const rolePool = shuffle(calcRoleList(cleanPlayers.length));
-        const assignments = {};
-        const alive = {};
-        cleanPlayers.forEach((p, idx) => {
-          assignments[p] = rolePool[idx] || "Mühendis";
-          alive[p] = true;
-        });
-
-        app.state.players = cleanPlayers;
-        app.state.assignments = assignments;
-        app.state.alive = alive;
-        app.state.started = true;
-        app.state.phase = "night";
-        app.state.round = 1;
-        app.state.votes = {};
-        app.state.winner = "";
-        app.state.lastEvent = "Roller gizlice dağıtıldı. Gece başladı.";
-        app.state.nightActions = {
-          hackerTargets: {},
-          protectTarget: "",
-          analystTarget: "",
-          analystResult: ""
         };
-        addLog(app.state, `Oyun başladı (${cleanPlayers.length} oyuncu). Gece Tur 1.`);
-
-        showScreen("screenBoardGame");
-        renderBoardGame();
-        pushRoomState(app.state);
-        showToast("Oyun başladı! Roller dağıtıldı.");
+        check();
+        boardPollTimer = setInterval(check, 2000);
       }
 
-      function advancePhaseNow() {
-        const st = app.state;
-        if (!st || !st.started) return;
-
-        if (st.phase === "night") {
-          // Resolve hacker target vs antivirus protection
-          const ht = (st.nightActions && st.nightActions.hackerTargets) || {};
-          const counts = {};
-          Object.values(ht).forEach((t) => {
-            if (t) counts[t] = (counts[t] || 0) + 1;
-          });
-          let topTarget = "";
-          let topCount = 0;
-          Object.keys(counts).forEach((k) => {
-            if (counts[k] > topCount) {
-              topCount = counts[k];
-              topTarget = k;
+      if (bc) {
+        bc.onmessage = (ev) => {
+          const d = ev.data;
+          if (d && boardCode && d.code === boardCode && d.summary) {
+            if ((d.summary.updatedAt || 0) > boardLastUpdated) {
+              boardLastUpdated = d.summary.updatedAt || Date.now();
+              renderBoardSummary(d.summary);
             }
-          });
-          const protectedP = (st.nightActions && st.nightActions.protectTarget) || "";
-
-          if (!topTarget) {
-            st.lastEvent = "Gece sakin geçti, kimse saldırıya uğramadı.";
-          } else if (topTarget === protectedP) {
-            st.lastEvent = `Antivirüs, ${topTarget} adlı oyuncuyu saldırıdan korudu!`;
-          } else {
-            st.alive[topTarget] = false;
-            st.lastEvent = `Gece saldırısında ${topTarget} devre dışı bırakıldı! (Rol: ${st.assignments[topTarget] || "?"})`;
           }
-          addLog(st, st.lastEvent);
+        };
+      }
 
-          const win = checkWinner(st);
-          if (win) {
-            st.winner = win;
-            st.phase = "gameover";
-            addLog(st, win);
-          } else {
-            st.phase = "day";
-            st.votes = {};
-          }
-        } else if (st.phase === "day") {
-          const v = st.votes || {};
-          const counts = {};
-          Object.values(v).forEach((t) => {
-            if (t) counts[t] = (counts[t] || 0) + 1;
-          });
-          let kicked = "";
-          let maxV = 0;
-          let tie = false;
-          Object.keys(counts).forEach((k) => {
-            if (counts[k] > maxV) {
-              maxV = counts[k];
-              kicked = k;
-              tie = false;
-            } else if (counts[k] === maxV && maxV > 0) {
-              tie = true;
+      window.addEventListener("storage", (ev) => {
+        if (!boardCode) return;
+        if (ev.key === SUMMARY_PREFIX + boardCode && ev.newValue) {
+          try {
+            const sum = JSON.parse(ev.newValue);
+            if ((sum.updatedAt || 0) > boardLastUpdated) {
+              boardLastUpdated = sum.updatedAt || Date.now();
+              renderBoardSummary(sum);
             }
-          });
-
-          if (!kicked || tie) {
-            st.lastEvent = tie ? "Oylama berabere kaldı, kimse atılmadı." : "Oy kullanılmadı, kimse atılmadı.";
-          } else {
-            st.alive[kicked] = false;
-            st.lastEvent = `${kicked} oylamayla sistemden atıldı! (Rol: ${st.assignments[kicked] || "?"})`;
-          }
-          addLog(st, st.lastEvent);
-
-          const win = checkWinner(st);
-          if (win) {
-            st.winner = win;
-            st.phase = "gameover";
-            addLog(st, win);
-          } else {
-            st.phase = "result";
-          }
-        } else if (st.phase === "result") {
-          st.round = (st.round || 1) + 1;
-          st.phase = "night";
-          st.votes = {};
-          st.nightActions = {
-            hackerTargets: {},
-            protectTarget: "",
-            analystTarget: "",
-            analystResult: ""
-          };
-          st.lastEvent = `Tur ${st.round} gecesi başladı.`;
-          addLog(st, st.lastEvent);
+          } catch (e) {}
         }
+      });
 
-        renderBoardGame();
-        pushRoomState(st);
-      }
+      /* ==========================================
+         BINDINGS
+      ========================================== */
+      function bindAll() {
+        // Home config bar
+        $("homeDbUrlInput").value = getDbUrl();
+        $("btnHomeSaveUrl").addEventListener("click", () => {
+          const v = $("homeDbUrlInput").value.trim().replace(/\/+$/, "");
+          localStorage.setItem(STORAGE_URL_KEY, v);
+          $("firebaseUrlInput").value = v;
+          showToast(v ? "Firebase URL kaydedildi." : "Yerel mod aktif.");
+        });
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
+        // Home buttons
+        $("btnModePhonePP").addEventListener("click", () => {
+          stopBoardListener();
+          boardCode = "";
+          pp = createFreshPP(DEFAULT_PLAYERS);
+          savePP();
+          renderPPView();
+        });
 
-      function bindEvents() {
+        $("btnResumePP").addEventListener("click", () => {
+          stopBoardListener();
+          boardCode = "";
+          const saved = loadPP();
+          if (saved) { pp = saved; renderPPView(); }
+        });
+
         $("btnModeBoard").addEventListener("click", () => {
-          app.mode = "board";
-          const typed = $("entryRoomCodeInput").value.replace(/\D/g, "").slice(0, 4);
-          app.roomCode = typed.length === 4 ? typed : generateRoomCode();
-          app.state = loadLocalRoom(app.roomCode) || makeInitialState(app.roomCode, DEFAULT_PLAYERS);
-          showScreen("screenBoardLobby");
-          renderBoardLobby();
-          pushRoomState(app.state);
-          startPolling();
+          $("topRoomLabel").textContent = "TAHTA EKRANI";
+          showScreen("screenBoardJoin");
+          $("boardCodeInput").focus();
         });
 
-        $("btnModePhone").addEventListener("click", () => {
-          app.mode = "phone";
-          const typed = $("entryRoomCodeInput").value.replace(/\D/g, "").slice(0, 4);
-          if (typed.length === 4) $("phoneCodeInput").value = typed;
-          showScreen("screenPhoneJoin");
-          $("topRoomLabel").textContent = "KONTROLCÜ";
-        });
-
-        $("btnAddPlayer").addEventListener("click", () => {
-          if (!app.state) return;
-          if (app.state.players.length >= 12) {
-            showToast("Maksimum 12 oyuncu eklenebilir.");
-            return;
-          }
-          app.state.players.push("Oyuncu " + (app.state.players.length + 1));
-          app.state.alive = Object.fromEntries(app.state.players.map((p) => [p, true]));
-          renderBoardLobby();
-          pushRoomState(app.state);
-        });
-
-        $("btnStartGame").addEventListener("click", startGameNow);
-        $("btnAdvancePhase").addEventListener("click", advancePhaseNow);
-
-        $("btnResetToLobby").addEventListener("click", () => {
-          if (!app.state) return;
-          app.state = makeInitialState(app.roomCode, app.state.players);
-          showScreen("screenBoardLobby");
-          renderBoardLobby();
-          pushRoomState(app.state);
-          showToast("Yeni oyun lobisi hazır.");
-        });
-
-        $("btnFetchRoom").addEventListener("click", async () => {
-          const code = $("phoneCodeInput").value.replace(/\D/g, "").slice(0, 4);
+        $("btnBoardConnect").addEventListener("click", () => {
+          const code = $("boardCodeInput").value.replace(/\D/g, "").slice(0, 4);
           if (code.length !== 4) {
-            showToast("4 haneli oda kodu gir.");
+            $("boardJoinHint").textContent = "Lütfen tam 4 haneli oda kodu girin.";
             return;
           }
-          app.roomCode = code;
-          $("phoneJoinHint").textContent = "Oda aranıyor...";
-          const room = await pullRoomState(code);
-          if (!room) {
-            $("phoneNamePicker").classList.add("hidden");
-            $("phoneJoinHint").textContent = `Oda ${code} bulunamadı. Tahta ekranında açık olduğundan emin ol.`;
-            return;
-          }
-          app.state = room;
-          $("phoneJoinHint").textContent = `Oda ${code} bulundu. Listeden adını seç.`;
-          $("phoneNamePicker").classList.remove("hidden");
-          const namesGrid = $("phoneNamesGrid");
-          namesGrid.innerHTML = "";
-          room.players.forEach((name) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "target-btn";
-            btn.textContent = name;
-            btn.addEventListener("click", () => {
-              app.playerName = name;
-              app.roleRevealed = false;
-              if (!app.state.connected) app.state.connected = {};
-              app.state.connected[name] = true;
-              pushRoomState(app.state);
-              showScreen("screenPhoneGame");
-              renderPhoneGame();
-              startPolling();
-            });
-            namesGrid.appendChild(btn);
+          $("boardJoinHint").textContent = "";
+          startBoardListener(code);
+        });
+
+        // PP Setup
+        $("btnRegenCode").addEventListener("click", () => {
+          pp.roomCode = genRoomCode();
+          savePP();
+          renderPPSetup();
+        });
+
+        $("btnPPAdd").addEventListener("click", () => {
+          if (pp.players.length >= 12) return showToast("Maksimum 12 oyuncu.");
+          pp.players.push("Oyuncu " + (pp.players.length + 1));
+          savePP();
+          renderPPSetup();
+        });
+
+        $("btnPPStart").addEventListener("click", () => {
+          const cleaned = pp.players.map((p) => String(p || "").trim()).filter(Boolean);
+          if (cleaned.length < 4) return showToast("En az 4 oyuncu gerekli.");
+          pp.players = cleaned;
+          const roles = shuffle(calcRoleList(cleaned.length));
+          pp.assignments = {};
+          pp.alive = {};
+          cleaned.forEach((p, i) => {
+            pp.assignments[p] = roles[i];
+            pp.alive[p] = true;
           });
+          pp.round = 1;
+          pp.logs = [];
+          ppLog(`Oyun başladı (${cleaned.length} oyuncu).`);
+          pp.turnOrder = cleaned.slice();
+          pp.turnIndex = 0;
+          pp.phase = "role_lock";
+          savePP();
+          renderPPView();
         });
 
-        $("phoneRoleCard").addEventListener("click", () => {
-          app.roleRevealed = !app.roleRevealed;
-          renderPhoneGame();
+        // Lock open
+        $("btnPPLockOpen").addEventListener("click", () => {
+          if (pp.phase === "role_lock") pp.phase = "role_show";
+          else if (pp.phase === "night_lock") pp.phase = "night_act";
+          else if (pp.phase === "vote_lock") pp.phase = "vote_act";
+          savePP();
+          renderPPView();
         });
 
+        // Role hide
+        $("btnPPRoleHide").addEventListener("click", () => {
+          pp.turnIndex++;
+          if (pp.turnIndex < pp.turnOrder.length) {
+            pp.phase = "role_lock";
+          } else {
+            pp.turnOrder = pp.players.filter((p) => pp.alive[p] !== false);
+            pp.turnIndex = 0;
+            pp.nightActions = { hackerTargets: {}, protectTarget: "", analystTarget: "" };
+            pp.phase = "night_lock";
+          }
+          savePP();
+          renderPPView();
+        });
+
+        // Night done
+        $("btnPPNightDone").addEventListener("click", () => {
+          const player = pp.turnOrder[pp.turnIndex];
+          const role = pp.assignments[player];
+          if (role === "Hacker" && ppSelectedTarget) pp.nightActions.hackerTargets[player] = ppSelectedTarget;
+          else if (role === "Antivirüs" && ppSelectedTarget) pp.nightActions.protectTarget = ppSelectedTarget;
+          else if (role === "Analist" && ppSelectedTarget) pp.nightActions.analystTarget = ppSelectedTarget;
+
+          pp.turnIndex++;
+          if (pp.turnIndex < pp.turnOrder.length) {
+            pp.phase = "night_lock";
+            savePP();
+            renderPPView();
+          } else {
+            resolveNight();
+          }
+        });
+
+        // Morning -> Day
+        $("btnPPToDay").addEventListener("click", () => {
+          ppOpenVoteActive = false;
+          pp.phase = "day";
+          savePP();
+          renderPPView();
+        });
+
+        // Day buttons
+        $("btnStartSecretVote").addEventListener("click", () => {
+          ppOpenVoteActive = false;
+          pp.votes = {};
+          pp.turnOrder = pp.players.filter((p) => pp.alive[p] !== false);
+          pp.turnIndex = 0;
+          pp.phase = "vote_lock";
+          savePP();
+          renderPPView();
+        });
+
+        $("btnToggleOpenVote").addEventListener("click", () => {
+          ppOpenVoteActive = !ppOpenVoteActive;
+          renderPPDay();
+        });
+
+        $("btnSkipVoteToNight").addEventListener("click", () => {
+          ppOpenVoteActive = false;
+          pp.lastHeadline = "KİMSE ELENMEDİ (Oylama yapılmadı)";
+          pp.lastDetail = "Oyuncular oylamayı atlayarak günü bitirdi.";
+          ppLog(pp.lastHeadline);
+          pp.phase = "vote_result";
+          savePP();
+          renderPPView();
+          sendCurrentDayToBoard(false);
+        });
+
+        // Secret vote confirm
+        $("btnPPVoteConfirm").addEventListener("click", () => {
+          const voter = pp.turnOrder[pp.turnIndex];
+          pp.votes[voter] = ppSelectedTarget || "PAS";
+          pp.turnIndex++;
+          if (pp.turnIndex < pp.turnOrder.length) {
+            pp.phase = "vote_lock";
+            savePP();
+            renderPPView();
+          } else {
+            resolveSecretVotes();
+          }
+        });
+
+        // Resend & Next Night
+        $("btnResendBoard").addEventListener("click", () => sendCurrentDayToBoard(true));
+        $("btnPPNextNight").addEventListener("click", startNextNight);
+
+        // New game
+        $("btnPPNewGame").addEventListener("click", () => {
+          pp = createFreshPP(pp.players);
+          savePP();
+          renderPPView();
+        });
+
+        // Home
         $("btnHome").addEventListener("click", () => {
-          stopPolling();
-          app.mode = null;
-          app.playerName = "";
-          app.roomCode = "";
-          app.state = null;
+          stopBoardListener();
+          boardCode = "";
           $("topRoomLabel").textContent = "ROOTVILLE";
+          const saved = loadPP();
+          $("resumeBanner").classList.toggle("hidden", !saved || saved.phase === "setup" || saved.phase === "gameover");
           showScreen("screenEntry");
         });
 
-        $("btnSettings").addEventListener("click", () => {
-          $("firebaseUrlInput").value = app.firebaseUrl;
-          $("modalSettings").classList.add("open");
-        });
-        $("btnCloseSettings").addEventListener("click", () => {
-          $("modalSettings").classList.remove("open");
-        });
-        $("btnSaveSettings").addEventListener("click", async () => {
-          const val = $("firebaseUrlInput").value.trim().replace(/\/+$/, "");
-          if (!val.startsWith("https://")) {
-            showToast("Geçerli bir https:// URL gir.");
-            return;
-          }
-          app.firebaseUrl = val;
-          localStorage.setItem(STORAGE_URL_KEY, val);
-          $("modalSettings").classList.remove("open");
-          try {
-            const res = await fetch(`${app.firebaseUrl}/rooms/ping.json`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ok: Date.now() })
-            });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            setSyncStatus("ok", "BAĞLI");
-            showToast("Firebase bağlantısı başarılı!");
-          } catch (e) {
-            setSyncStatus("offline", "YEREL MOD");
-            showToast("Bağlantı başarısız, yerel mod aktif.");
-          }
-        });
-        $("btnClearLocal").addEventListener("click", () => {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.startsWith("rootville_room_")) localStorage.removeItem(k);
-          });
-          showToast("Eski oda kayıtları temizlendi.");
-        });
-
+        // Modals
         $("btnLog").addEventListener("click", () => {
-          renderLogModal();
+          const list = $("logList"); list.innerHTML = "";
+          const logs = (pp && pp.logs && pp.logs.length) ? pp.logs : ["Henüz olay kaydı yok."];
+          logs.forEach((l) => {
+            const d = document.createElement("div"); d.className = "log-item"; d.textContent = l; list.appendChild(d);
+          });
           $("modalLog").classList.add("open");
         });
-        $("btnCloseLog").addEventListener("click", () => {
-          $("modalLog").classList.remove("open");
+        $("btnCloseLog").addEventListener("click", () => $("modalLog").classList.remove("open"));
+
+        $("btnSettings").addEventListener("click", () => {
+          $("firebaseUrlInput").value = getDbUrl();
+          $("modalSettings").classList.add("open");
+        });
+        $("btnCloseSettings").addEventListener("click", () => $("modalSettings").classList.remove("open"));
+        $("btnSaveSettings").addEventListener("click", () => {
+          const v = $("firebaseUrlInput").value.trim().replace(/\/+$/, "");
+          localStorage.setItem(STORAGE_URL_KEY, v);
+          $("homeDbUrlInput").value = v;
+          showToast(v ? "Firebase URL kaydedildi." : "Yerel mod aktif.");
+          $("modalSettings").classList.remove("open");
+        });
+        $("btnClearLocal").addEventListener("click", () => {
+          localStorage.removeItem(PP_STORAGE_KEY);
+          $("resumeBanner").classList.add("hidden");
+          showToast("Kayıtlı oyun silindi.");
+          $("modalSettings").classList.remove("open");
         });
       }
 
       document.addEventListener("DOMContentLoaded", () => {
-        bindEvents();
+        bindAll();
+        const saved = loadPP();
+        if (saved && saved.phase && saved.phase !== "setup" && saved.phase !== "gameover") {
+          $("resumeBanner").classList.remove("hidden");
+        }
         showScreen("screenEntry");
-        setSyncStatus("ok", "HAZIR");
       });
     })();
   </script>
