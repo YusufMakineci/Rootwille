@@ -579,7 +579,11 @@
       </div>
 
       <div id="boardWaiting" class="text-center" style="padding:28px 10px;">
-        <p class="mono" style="color:var(--muted); margin:0;">TELEFONDA BU KODU GİR:</p>
+        <p class="mono" style="color:var(--muted); margin:0;">TELEFONDAKİ 4 HANELİ KODU GİR:</p>
+        <div style="display:flex; gap:10px; justify-content:center; align-items:center; max-width:340px; margin:14px auto;">
+          <input id="inputBoardCode" class="input-box mono text-center" style="font-size:28px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" placeholder="1483" />
+          <button id="btnBoardConnect" class="btn-primary" style="width:auto; padding:14px 20px; white-space:nowrap;">BAĞLAN</button>
+        </div>
         <div id="boardCodeText" class="giant-code">1483</div>
         <p style="color:#cbd5e1; margin:0;">BEKLENİYOR... Telefon gün sonu özetini otomatik yollayacak.</p>
       </div>
@@ -1251,6 +1255,7 @@
       };
 
       $('btnModeBoard').onclick = () => {
+        $('inputBoardCode').value = state.roomCode;
         $('boardCodeText').textContent = state.roomCode;
         $('boardWaiting').classList.remove('hidden');
         $('boardSummary').classList.add('hidden');
@@ -1258,8 +1263,21 @@
         startBoardPolling();
       };
 
+      $('btnBoardConnect').onclick = () => {
+        const code = ($('inputBoardCode').value || '').replace(/\D/g, '').slice(0, 4);
+        if (code.length !== 4) return showToast('Lütfen 4 haneli kod gir!');
+        state.roomCode = code;
+        $('boardCodeText').textContent = state.roomCode;
+        $('topRoomPill').textContent = 'ODA ' + state.roomCode;
+        $('boardWaiting').classList.remove('hidden');
+        $('boardSummary').classList.add('hidden');
+        showToast('Oda ' + state.roomCode + ' bağlandı!');
+        startBoardPolling();
+      };
+
       $('btnBoardChangeCode').onclick = () => {
         state.roomCode = String(Math.floor(1000 + Math.random() * 9000));
+        $('inputBoardCode').value = state.roomCode;
         $('boardCodeText').textContent = state.roomCode;
         $('topRoomPill').textContent = 'ODA ' + state.roomCode;
         $('boardWaiting').classList.remove('hidden');
