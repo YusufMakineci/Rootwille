@@ -270,10 +270,10 @@
     }
     .p-card.dead {
       background: linear-gradient(180deg, #421218 0%, #22080c 100%);
-      opacity: 0.8;
+      opacity: 0.92;
     }
     .p-name { font-size: 18px; font-weight: 900; }
-    .dead .p-name { text-decoration: line-through; color: #fda4af; }
+    .dead .p-name { color: #fecdd3; }
 
     .crew-badge {
       display: inline-block;
@@ -461,6 +461,66 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Oyun Sonu Alkışlayan Eller & Kazanan Fotoğrafları */
+    .win-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 10px;
+      margin-top: 12px;
+      background: rgba(8, 13, 26, 0.72);
+      border: 3px solid #000;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .clap-hand {
+      font-size: clamp(32px, 6vw, 48px);
+      display: inline-block;
+      user-select: none;
+      animation: clapLeft 0.55s ease-in-out infinite alternate;
+    }
+    .clap-hand.right {
+      animation: clapRight 0.55s ease-in-out infinite alternate;
+    }
+    @keyframes clapLeft {
+      from { transform: translateX(-8px) rotate(-18deg) scale(1); }
+      to { transform: translateX(6px) rotate(12deg) scale(1.16); }
+    }
+    @keyframes clapRight {
+      from { transform: translateX(8px) rotate(18deg) scaleX(-1) scale(1); }
+      to { transform: translateX(-6px) rotate(-12deg) scaleX(-1) scale(1.16); }
+    }
+    .win-avatars {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .win-avatar-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .win-avatar-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 3px solid #38fedc;
+      box-shadow: 0 4px 0 #000, 0 0 18px rgba(56, 254, 220, 0.45);
+      background: #141e38;
+    }
+    .win-avatar-img.bad {
+      border-color: #ff1e1e;
+      box-shadow: 0 4px 0 #000, 0 0 18px rgba(255, 30, 30, 0.5);
+    }
+
     .hidden { display: none !important; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
@@ -540,6 +600,41 @@
         <button id="btnAddPlayer" class="btn-chip">+ EKLE</button>
       </div>
       <div id="playerInputs" class="grid-2"></div>
+
+      <div style="margin-top:14px; padding:12px; background:#080d1a; border:2.5px solid #000; border-radius:14px;">
+        <div class="mono" style="font-size:11px; color:var(--antivirus); font-weight:900; margin-bottom:8px; text-align:center;">ROL SAYILARINI AYARLA</div>
+        <div class="grid-2" style="gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
+            <span class="mono" style="font-size:11px; color:#ff6b6b; font-weight:900;">IMPOSTOR</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="btnImpMinus" class="btn-chip" style="padding:3px 8px;">-</button>
+              <span id="cntImp" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <button id="btnImpPlus" class="btn-chip" style="padding:3px 8px;">+</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
+            <span class="mono" style="font-size:11px; color:#38fedc; font-weight:900;">DOKTOR</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="btnDocMinus" class="btn-chip" style="padding:3px 8px;">-</button>
+              <span id="cntDoc" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <button id="btnDocPlus" class="btn-chip" style="padding:3px 8px;">+</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
+            <span class="mono" style="font-size:11px; color:#f5c518; font-weight:900;">ANALİST</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="btnAnaMinus" class="btn-chip" style="padding:3px 8px;">-</button>
+              <span id="cntAna" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <button id="btnAnaPlus" class="btn-chip" style="padding:3px 8px;">+</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
+            <span class="mono" style="font-size:11px; color:#11d95e; font-weight:900;">CREWMATE</span>
+            <span id="cntCrew" class="mono" style="font-size:13px; font-weight:900;">3</span>
+          </div>
+        </div>
+      </div>
+
       <p id="roleDistText" class="mono text-center mt-3" style="font-size:12px; color:#cbd5e1;"></p>
 
       <button id="btnStartGame" class="btn-green mt-4">OYUNU BAŞLAT</button>
@@ -633,6 +728,7 @@
         <h2 id="dayEndTitle" style="margin:6px 0; font-size:26px;">Sonuç</h2>
         <p id="dayEndSub" style="margin:0; font-size:14px; color:#e2e8f0;"></p>
       </div>
+      <div id="phoneWinStage" class="win-stage hidden"></div>
       <p id="autoSyncStatus" class="mono text-center mt-3" style="font-size:12px; color:var(--engineer);">Tahtaya otomatik gönderiliyor...</p>
       <button id="btnNextNight" class="btn-primary mt-3">SONRAKİ GECEYE GEÇ</button>
       <button id="btnNewMatch" class="btn-green mt-3 hidden">YENİ OYUN BAŞLAT</button>
@@ -664,6 +760,7 @@
           <h1 id="boardHeadline" style="font-size:clamp(28px, 5vw, 48px); margin:8px 0;">Sonuç</h1>
           <p id="boardDetail" style="font-size:16px; margin:0; color:#e2e8f0;"></p>
         </div>
+        <div id="boardWinStage" class="win-stage hidden"></div>
         <div class="grid-2 mt-4">
           <div class="p-card text-center">
             <span class="mono" style="font-size:12px; color:var(--engineer);">AKTİF CREWMATE / OYUNCU</span>
@@ -740,7 +837,8 @@
         photoIdx: 0,
         camStream: null,
         currentPhotoData: null,
-        lastEjectId: null
+        lastEjectId: null,
+        customRoles: { hackers: 1, antivirus: 1, analyst: 1 }
       };
 
       const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('rootville_amongus_sync') : null;
@@ -1007,8 +1105,36 @@
       }
 
       function getDist(n) {
-        const hackers = n >= 7 ? 2 : 1;
-        return { hackers, antivirus: 1, analyst: 1, engineers: Math.max(1, n - hackers - 2) };
+        const hackers = Math.min(Math.max(1, state.customRoles.hackers), Math.max(1, n - 1));
+        const maxSpecial = Math.max(0, n - hackers);
+        const antivirus = Math.min(Math.max(0, state.customRoles.antivirus), maxSpecial);
+        const analyst = Math.min(Math.max(0, state.customRoles.analyst), Math.max(0, maxSpecial - antivirus));
+        const engineers = Math.max(0, n - hackers - antivirus - analyst);
+        return { hackers, antivirus, analyst, engineers };
+      }
+
+      function renderSetupPlayers() {
+        const wrap = $('playerInputs');
+        wrap.innerHTML = '';
+        state.names.forEach((name, idx) => {
+          const row = document.createElement('div');
+          row.className = 'player-row';
+          row.innerHTML = `<input value="${name}" placeholder="Oyuncu ${idx + 1}" />` +
+            (state.names.length > 4 ? `<button class="x-btn">×</button>` : '');
+          row.querySelector('input').oninput = (e) => { state.names[idx] = e.target.value; };
+          const x = row.querySelector('.x-btn');
+          if (x) x.onclick = () => { state.names.splice(idx, 1); renderSetupPlayers(); };
+          wrap.appendChild(row);
+        });
+        const d = getDist(state.names.length);
+        state.customRoles.hackers = d.hackers;
+        state.customRoles.antivirus = d.antivirus;
+        state.customRoles.analyst = d.analyst;
+        if ($('cntImp')) $('cntImp').textContent = d.hackers;
+        if ($('cntDoc')) $('cntDoc').textContent = d.antivirus;
+        if ($('cntAna')) $('cntAna').textContent = d.analyst;
+        if ($('cntCrew')) $('cntCrew').textContent = d.engineers;
+        $('roleDistText').textContent = `${d.hackers} Impostor • ${d.antivirus} Doktor • ${d.analyst} Analist • ${d.engineers} Crewmate`;
       }
 
       function renderSetupPlayers() {
@@ -1031,9 +1157,40 @@
       function checkWin() {
         const bad = state.players.filter(p => p.alive && p.role === 'HACKER').length;
         const good = state.players.filter(p => p.alive && p.role !== 'HACKER').length;
-        if (bad === 0) return 'CREWMATE KAZANDI!';
-        if (bad >= good) return 'IMPOSTOR KAZANDI!';
+        if (bad === 0) return 'CREWMATE KAZANDILAR!';
+        if (bad >= good) return 'IMPOSTOR KAZANDILAR!';
         return null;
+      }
+
+      function renderWinStage(containerId, winner, players) {
+        const el = $(containerId);
+        if (!el) return;
+        if (!winner) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          return;
+        }
+        const isBadWin = winner.includes('IMPOSTOR');
+        const winners = (players || []).filter(p => {
+          const r = (p.role || '').toUpperCase();
+          const bad = r === 'HACKER' || r.includes('IMPOSTOR');
+          return isBadWin ? bad : !bad;
+        });
+        el.classList.remove('hidden');
+        el.innerHTML = `
+          <span class="clap-hand">👏</span>
+          <div class="win-avatars">
+            ${winners.map(w => `
+              <div class="win-avatar-card">
+                ${w.photo
+                  ? `<img src="${w.photo}" class="win-avatar-img ${isBadWin ? 'bad' : ''}" alt="${w.name}" />`
+                  : `<div class="win-avatar-img ${isBadWin ? 'bad' : ''}" style="display:flex;align-items:center;justify-content:center;font-size:28px;">${isBadWin ? '🔪' : '🧑‍🚀'}</div>`}
+                <span>${w.name}</span>
+              </div>
+            `).join('')}
+          </div>
+          <span class="clap-hand right">👏</span>
+        `;
       }
 
       async function pushSummaryAuto(payload) {
@@ -1297,6 +1454,7 @@
 
         $('btnNextNight').classList.toggle('hidden', Boolean(winner));
         $('btnNewMatch').classList.toggle('hidden', !winner);
+        renderWinStage('phoneWinStage', winner, state.players);
 
         const payload = buildBoardPayload({
           phaseLabel: winner ? 'OYUN BİTTİ' : `GÜN ${state.round} BİTTİ • OYLAMA`,
@@ -1324,6 +1482,7 @@
         $('boardDetail').textContent = data.detail || '';
         $('boardAliveCount').textContent = data.aliveCount;
         $('boardDeadCount').textContent = data.deadCount;
+        renderWinStage('boardWinStage', data.winner, data.players);
         const grid = $('boardPlayersGrid');
         grid.innerHTML = (data.players || []).map(p => `
           <div class="p-card ${p.alive ? '' : 'dead'}">
@@ -1423,6 +1582,25 @@
         state.names.push('Oyuncu ' + (state.names.length + 1));
         renderSetupPlayers();
       };
+
+      const adjustRole = (key, delta) => {
+        const n = state.names.length;
+        const next = (state.customRoles[key] || 0) + delta;
+        if (key === 'hackers' && next < 1) return showToast('En az 1 Impostor olmalı!');
+        if (next < 0) return;
+        const test = Object.assign({}, state.customRoles, { [key]: next });
+        if (test.hackers + test.antivirus + test.analyst > n) {
+          return showToast('Rol sayısı oyuncu sayısını geçemez!');
+        }
+        state.customRoles[key] = next;
+        renderSetupPlayers();
+      };
+      if ($('btnImpMinus')) $('btnImpMinus').onclick = () => adjustRole('hackers', -1);
+      if ($('btnImpPlus')) $('btnImpPlus').onclick = () => adjustRole('hackers', 1);
+      if ($('btnDocMinus')) $('btnDocMinus').onclick = () => adjustRole('antivirus', -1);
+      if ($('btnDocPlus')) $('btnDocPlus').onclick = () => adjustRole('antivirus', 1);
+      if ($('btnAnaMinus')) $('btnAnaMinus').onclick = () => adjustRole('analyst', -1);
+      if ($('btnAnaPlus')) $('btnAnaPlus').onclick = () => adjustRole('analyst', 1);
 
       $('btnStartGame').onclick = () => {
         const code = ($('inputPhoneCode').value || '').replace(/\D/g, '').slice(0, 4);
