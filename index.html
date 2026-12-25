@@ -391,6 +391,76 @@
     }
     .banner.good { background: linear-gradient(180deg, #0e4a2b 0%, #072616 100%); }
 
+    /* Among Us Ejection (Uzayda Süzülme) Animasyonu */
+    .eject-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: radial-gradient(circle at 50% 50%, #0d1630 0%, #03050a 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .eject-actor {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: ejectFloat 4.8s ease-in-out forwards;
+    }
+    .eject-photo {
+      width: 124px;
+      height: 124px;
+      border-radius: 28px;
+      object-fit: cover;
+      border: 5px solid #000;
+      box-shadow: 0 0 36px rgba(255, 30, 30, 0.55);
+      background: #141e38;
+    }
+    .eject-visor-fallback {
+      width: 112px;
+      height: 76px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #9cf6ff 0%, #38bdf8 55%, #0284c7 100%);
+      border: 5px solid #000;
+      box-shadow: 0 0 36px rgba(56, 254, 220, 0.45);
+    }
+    .eject-text {
+      position: relative;
+      z-index: 2;
+      margin-top: 28px;
+      font-size: clamp(24px, 5vw, 42px);
+      font-weight: 900;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 4px 0 #000, 0 0 24px rgba(255, 30, 30, 0.7);
+      animation: fadeInSlow 1s ease 0.8s both;
+    }
+    .eject-sub {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      font-family: ui-monospace, monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--analyst);
+      animation: fadeInSlow 1s ease 1.4s both;
+    }
+    @keyframes ejectFloat {
+      0% { transform: translate(-55vw, 10vh) rotate(-25deg) scale(1.1); opacity: 0; }
+      15% { opacity: 1; }
+      55% { transform: translate(0vw, -4vh) rotate(190deg) scale(1); opacity: 1; }
+      100% { transform: translate(60vw, -22vh) rotate(420deg) scale(0.32); opacity: 0; }
+    }
+    @keyframes fadeInSlow {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .hidden { display: none !important; }
     .mt-2 { margin-top: 8px; }
     .mt-3 { margin-top: 12px; }
@@ -626,6 +696,16 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <!-- Uzayda Süzülme (Ejection) Animasyon Katmanı -->
+  <div id="ejectOverlay" class="eject-overlay hidden">
+    <div class="eject-actor">
+      <img id="ejectPhoto" class="eject-photo hidden" alt="Atılan Oyuncu" />
+      <div id="ejectFallback" class="eject-visor-fallback"></div>
+    </div>
+    <div id="ejectText" class="eject-text">Yusuf uzaya fırlatıldı!</div>
+    <div id="ejectSub" class="eject-sub">IMPOSTOR (HACKER) idi</div>
+  </div>
+
   <script>
     (function () {
       const FB_KEY = 'rootville_fb_url';
@@ -659,7 +739,8 @@
         pollTimer: null,
         photoIdx: 0,
         camStream: null,
-        currentPhotoData: null
+        currentPhotoData: null,
+        lastEjectId: null
       };
 
       const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('rootville_amongus_sync') : null;
@@ -985,7 +1066,62 @@
         state.inVoteMode = false;
         state.turnQueue = state.players.filter(p => p.alive).map(p => p.id);
         state.turnIdx = 0;
+        pushSummaryAuto(buildBoardPayload({
+          phaseLabel: `GECE ${state.round} BAŞLADI`,
+          headline: `🌙 GECE ${state.round} BAŞLADI`,
+          detail: 'Herkes sırayla telefonunu alıp gizli görevini yapıyor...',
+          good: true,
+          showVotes: false
+        }));
         openLock();
+      }
+
+      function buildBoardPayload(opts) {
+        return {
+          day: state.round,
+          phaseLabel: opts.phaseLabel || `GÜN ${state.round}`,
+          headline: opts.headline || `GÜN ${state.round}`,
+          detail: opts.detail || '',
+          winner: opts.winner || null,
+          good: opts.good !== false,
+          showVotes: Boolean(opts.showVotes),
+          passVotes: opts.passVotes || 0,
+          ejected: opts.ejected || null,
+          aliveCount: state.players.filter(p => p.alive).length,
+          deadCount: state.players.filter(p => !p.alive).length,
+          players: state.players.map(p => ({
+            name: p.name,
+            alive: p.alive,
+            status: p.status || 'ONLINE',
+            photo: p.photo || '',
+            votes: opts.showVotes ? (state.voteTallies[p.id] || 0) : 0,
+            role: (!p.alive || opts.winner) ? ROLES[p.role].label : ''
+          })),
+          updatedAt: Date.now()
+        };
+      }
+
+      function playEjectionAnimation(ejected) {
+        if (!ejected || ejected.id === state.lastEjectId) return;
+        state.lastEjectId = ejected.id;
+        const overlay = $('ejectOverlay');
+        const img = $('ejectPhoto');
+        const fb = $('ejectFallback');
+        if (ejected.photo) {
+          img.src = ejected.photo;
+          img.classList.remove('hidden');
+          fb.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          fb.classList.remove('hidden');
+        }
+        $('ejectText').textContent = `${ejected.name} uzaya fırlatıldı!`;
+        $('ejectSub').textContent = ejected.role ? `${ejected.role} idi` : '';
+        overlay.classList.remove('hidden');
+        playEliminateSound();
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 5000);
       }
 
       function openLock() {
@@ -1071,24 +1207,6 @@
         }
       }
 
-      function openLock() {
-        const p = state.players.find(x => x.id === state.turnQueue[state.turnIdx]);
-        if (!p) return resolveMorning();
-        $('lockPhase').textContent = `GECE ${state.round}`;
-        $('lockName').textContent = p.name;
-        const img = $('lockPhoto');
-        const visor = $('lockVisor');
-        if (p.photo) {
-          img.src = p.photo;
-          img.classList.remove('hidden');
-          visor.classList.add('hidden');
-        } else {
-          img.classList.add('hidden');
-          visor.classList.remove('hidden');
-        }
-        showScreen('screenLock');
-      }
-
       function openAction() {
         const p = state.players.find(x => x.id === state.turnQueue[state.turnIdx]);
         const r = ROLES[p.role];
@@ -1138,7 +1256,87 @@
         $('morningTitle').textContent = good ? 'KİMSE ÖLMEDİ!' : 'SABOTAGE!';
         $('morningSub').textContent = text;
         showScreen('screenDay');
+        pushSummaryAuto(buildBoardPayload({
+          phaseLabel: `GÜNDÜZ • GÜN ${state.round}`,
+          headline: good ? '☀️ SABAH OLDU — KİMSE ÖLMEDİ!' : '🚨 SABAH RAPORU — SABOTAGE!',
+          detail: text,
+          good,
+          showVotes: false
+        }));
         playRoosterSound();
+      }
+
+      function finishDay(eliminatedId, customHeadline) {
+        let headline = customHeadline || 'KİMSE ATILMADI (PAS)';
+        let detail = state.morningText;
+        let good = true;
+        let ejected = null;
+
+        if (eliminatedId !== null) {
+          const v = state.players.find(p => p.id === eliminatedId);
+          if (v) {
+            v.alive = false;
+            v.status = 'ATILDI (Oylama)';
+            headline = `${v.name} uzaya fırlatıldı!`;
+            detail = `${ROLES[v.role].label} idi • ${state.morningText}`;
+            good = v.role === 'HACKER';
+            ejected = {
+              id: `${state.round}_${v.id}`,
+              name: v.name,
+              photo: v.photo || '',
+              role: ROLES[v.role].label
+            };
+          }
+        }
+
+        const winner = checkWin();
+        $('dayEndBanner').className = good ? 'banner good' : 'banner';
+        $('dayEndTag').textContent = winner ? 'OYUN BİTTİ' : `GÜN ${state.round} BİTTİ`;
+        $('dayEndTitle').textContent = winner || headline;
+        $('dayEndSub').textContent = winner ? `${headline} — ${detail}` : detail;
+
+        $('btnNextNight').classList.toggle('hidden', Boolean(winner));
+        $('btnNewMatch').classList.toggle('hidden', !winner);
+
+        const payload = buildBoardPayload({
+          phaseLabel: winner ? 'OYUN BİTTİ' : `GÜN ${state.round} BİTTİ • OYLAMA`,
+          headline: winner || headline,
+          detail: state.passVotes > 0 ? `${detail} (${state.passVotes} Pas Oyu)` : detail,
+          winner: winner || null,
+          good,
+          showVotes: true,
+          passVotes: state.passVotes,
+          ejected
+        });
+
+        showScreen('screenDayEnd');
+        if (ejected) playEjectionAnimation(ejected);
+        pushSummaryAuto(payload);
+      }
+
+      function renderBoardSummary(data) {
+        if (!data) return;
+        $('boardWaiting').classList.add('hidden');
+        $('boardSummary').classList.remove('hidden');
+        $('boardBanner').className = data.good ? 'banner good' : 'banner';
+        $('boardDayTag').textContent = data.phaseLabel || (data.winner ? 'OYUN BİTTİ' : `GÜN ${data.day} BİTTİ`);
+        $('boardHeadline').textContent = data.headline;
+        $('boardDetail').textContent = data.detail || '';
+        $('boardAliveCount').textContent = data.aliveCount;
+        $('boardDeadCount').textContent = data.deadCount;
+        const grid = $('boardPlayersGrid');
+        grid.innerHTML = (data.players || []).map(p => `
+          <div class="p-card ${p.alive ? '' : 'dead'}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${avatarHtml(p.photo)}
+              <span class="p-name">${p.name}</span>
+            </div>
+            <span class="crew-badge ${p.alive ? 'b-alive' : 'b-dead'}">${p.alive ? 'ONLINE' : p.status}</span>
+            ${data.showVotes ? `<span class="crew-badge" style="background:#f5c518; color:#1f1400;">🗳️ ${p.votes || 0} OY</span>` : ''}
+            ${p.role ? `<span class="crew-badge b-role">${p.role}</span>` : ''}
+          </div>
+        `).join('');
+        if (data.ejected) playEjectionAnimation(data.ejected);
       }
 
       function finishDay(eliminatedId, customHeadline) {
@@ -1400,6 +1598,13 @@
         state.voteIdx = 0;
         state.voteTallies = {};
         state.passVotes = 0;
+        pushSummaryAuto(buildBoardPayload({
+          phaseLabel: `GİZLİ OYLAMA • GÜN ${state.round}`,
+          headline: `🗳️ GİZLİ OYLAMA BAŞLADI`,
+          detail: 'Herkes sırayla telefonunu alıp gizlice oyunu kullanıyor...',
+          good: true,
+          showVotes: false
+        }));
         openLock();
       };
       $('btnConfirmAction').onclick = () => {
