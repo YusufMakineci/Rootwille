@@ -1,35 +1,33 @@
-import { state } from '../state.js';
+import { state, uid } from '../state.js';
 import { stopCamera } from '../services/camera.js';
 import { audio, startMenuMusic, stopMenuMusic } from '../services/audio.js';
-import { isRemoteEnabled } from '../services/sync.js';
+import { hasFirebase } from '../services/roomStore.js';
 import { $ } from './dom.js';
 
-const SCREENS = [
-  'screenHome', 'screenSetup', 'screenPhoto', 'screenLock', 'screenAction',
-  'screenDay', 'screenVoteTurn', 'screenDayEnd', 'screenBoard'
-];
+const MENU_SCREENS = ['screenHome', 'screenHostSetup', 'screenJoin', 'screenLobby'];
+const SCREENS = [...MENU_SCREENS, 'screenPhoto', 'screenNight', 'screenDay', 'screenDayEnd', 'screenBoard'];
 
-export const isInMenu = () =>
-  !$('screenHome').classList.contains('hidden') || !$('screenSetup').classList.contains('hidden');
+export const isInMenu = () => MENU_SCREENS.some(id => !$(id).classList.contains('hidden'));
 
 export function showScreen(id) {
   if (id !== 'screenPhoto') stopCamera();
   SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id));
   $('btnHome').classList.toggle('hidden', id === 'screenHome');
-  $('topRoomPill').classList.toggle('hidden', id === 'screenHome');
-  updateRoomPill();
   if (isInMenu() && !audio.muted) startMenuMusic();
   else stopMenuMusic();
-  updateSyncBadge();
+  updateTopbar();
 }
 
-export function updateRoomPill() {
+export function updateTopbar() {
+  $('topRoomPill').classList.toggle('hidden', !state.roomCode || state.roleMode === null);
   $('topRoomPill').textContent = 'ODA ' + state.roomCode;
-}
 
-export function updateSyncBadge() {
-  const pill = $('topSyncPill');
-  const live = isRemoteEnabled();
-  pill.textContent = live ? 'CANLI FIREBASE' : 'YEREL MOD';
-  pill.className = live ? 'pill ok' : 'pill warn';
+  const online = hasFirebase();
+  $('topSyncPill').textContent = online ? 'ONLINE FIREBASE' : 'YEREL SEKME MODU';
+  $('topSyncPill').className = online ? 'pill ok' : 'pill warn';
+
+  const me = state.room && state.room.players && state.room.players[uid];
+  const showMe = Boolean(me) && state.roleMode !== 'board';
+  $('topMePill').classList.toggle('hidden', !showMe);
+  if (showMe) $('topMePill').textContent = (me.alive ? '🟢 ' : '💀 ') + me.name;
 }

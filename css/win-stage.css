@@ -1,59 +1,7 @@
-/* Oyun Sonu Alkışlayan Eller & Kazanan Fotoğrafları */
-.win-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 18px 10px;
-  margin-top: 12px;
-  background: rgba(8, 13, 26, 0.72);
-  border: 3px solid #000;
-  border-radius: 20px;
-  overflow: hidden;
-}
-.clap-hand {
-  font-size: clamp(32px, 6vw, 48px);
-  display: inline-block;
-  user-select: none;
-  animation: clapLeft 0.55s ease-in-out infinite alternate;
-}
-.clap-hand.right {
-  animation: clapRight 0.55s ease-in-out infinite alternate;
-}
-@keyframes clapLeft {
-  from { transform: translateX(-8px) rotate(-18deg) scale(1); }
-  to { transform: translateX(6px) rotate(12deg) scale(1.16); }
-}
-@keyframes clapRight {
-  from { transform: translateX(8px) rotate(18deg) scaleX(-1) scale(1); }
-  to { transform: translateX(-6px) rotate(-12deg) scaleX(-1) scale(1.16); }
-}
-.win-avatars {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-.win-avatar-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #fff;
-}
-.win-avatar-img {
-  width: 68px;
-  height: 68px;
-  border-radius: 18px;
-  object-fit: cover;
-  border: 3px solid #38fedc;
-  box-shadow: 0 4px 0 #000, 0 0 18px rgba(56, 254, 220, 0.45);
-  background: #141e38;
-}
-.win-avatar-img.bad {
-  border-color: #ff1e1e;
-  box-shadow: 0 4px 0 #000, 0 0 18px rgba(255, 30, 30, 0.5);
-}
+.win-stage { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px; margin-top: 12px; background: rgba(8, 13, 26, 0.75); border: 3px solid #000; border-radius: 20px; flex-wrap: wrap; }
+.clap-hand { font-size: clamp(32px, 6vw, 46px); display: inline-block; user-select: none; animation: clapLeft 0.55s ease-in-out infinite alternate; }
+.clap-hand.right { animation: clapRight 0.55s ease-in-out infinite alternate; }
+@keyframes clapLeft { from { transform: translateX(-6px) rotate(-16deg) scale(1); } to { transform: translateX(6px) rotate(12deg) scale(1.15); } }
+@keyframes clapRight { from { transform: translateX(6px) rotate(16deg) scaleX(-1) scale(1); } to { transform: translateX(-6px) rotate(-12deg) scaleX(-1) scale(1.15); } }
+.win-avatar-img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; border: 3px solid #38fedc; }
+.win-avatar-img.bad { border-color: #ff1e1e; }

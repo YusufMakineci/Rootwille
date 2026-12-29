@@ -1,32 +1,15 @@
 import { $ } from './dom.js';
 
-export function renderWinStage(containerId, winner, players) {
+export function renderWinStage(containerId, winner, list) {
   const el = $(containerId);
-  if (!el) return;
-  if (!winner) {
-    el.classList.add('hidden');
-    el.innerHTML = '';
-    return;
-  }
+  if (!winner) { el.classList.add('hidden'); el.innerHTML = ''; return; }
   const isBadWin = winner.includes('IMPOSTOR');
-  const winners = (players || []).filter(p => {
-    const r = (p.role || '').toUpperCase();
-    const bad = r === 'HACKER' || r.includes('IMPOSTOR');
-    return isBadWin ? bad : !bad;
-  });
+  const winners = list.filter(p => isBadWin ? p.role === 'HACKER' : p.role !== 'HACKER');
   el.classList.remove('hidden');
-  el.innerHTML = `
-    <span class="clap-hand">👏</span>
-    <div class="win-avatars">
-      ${winners.map(w => `
-        <div class="win-avatar-card">
-          ${w.photo
-            ? `<img src="${w.photo}" class="win-avatar-img ${isBadWin ? 'bad' : ''}" alt="${w.name}" />`
-            : `<div class="win-avatar-img ${isBadWin ? 'bad' : ''}" style="display:flex;align-items:center;justify-content:center;font-size:28px;">${isBadWin ? '🔪' : '🧑‍🚀'}</div>`}
-          <span>${w.name}</span>
-        </div>
-      `).join('')}
+  el.innerHTML = `<span class="clap-hand">👏</span>` + winners.map(w => `
+    <div class="text-center">
+      ${w.photo ? `<img src="${w.photo}" class="win-avatar-img ${isBadWin ? 'bad' : ''}" />` : `<div class="win-avatar-img ${isBadWin ? 'bad' : ''}" style="display:flex;align-items:center;justify-content:center;font-size:24px;">${isBadWin ? '🔪' : '🧑‍🚀'}</div>`}
+      <div style="font-size:12px;font-weight:900;margin-top:4px;">${w.name}</div>
     </div>
-    <span class="clap-hand right">👏</span>
-  `;
+  `).join('') + `<span class="clap-hand right">👏</span>`;
 }

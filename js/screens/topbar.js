@@ -1,13 +1,15 @@
-// Üst çubuk (ses, ayar, ana menü) ve Firebase ayar penceresi.
+// Üst çubuk (ses, ayar, çıkış) ve Firebase ayar penceresi.
 import { state } from '../state.js';
-import { audio, playClickSound, startMenuMusic, stopMenuMusic, updateAudioButton } from '../services/audio.js';
-import { saveFirebaseUrl, stopPolling } from '../services/sync.js';
+import { audio, playClick, startMenuMusic, stopMenuMusic } from '../services/audio.js';
+import { saveFirebaseUrl } from '../services/roomStore.js';
+import { stopPolling } from '../services/roomSync.js';
 import { $, showToast } from '../ui/dom.js';
-import { showScreen, updateSyncBadge, isInMenu } from '../ui/router.js';
+import { showScreen, updateTopbar, isInMenu } from '../ui/router.js';
 
 export function initTopbar() {
   $('btnHome').onclick = () => {
     stopPolling();
+    state.roleMode = null;
     showScreen('screenHome');
   };
 
@@ -18,25 +20,25 @@ export function initTopbar() {
   $('btnCloseSettings').onclick = () => $('modalSettings').classList.add('hidden');
   $('btnSaveSettings').onclick = () => {
     saveFirebaseUrl($('inputFbUrl').value);
-    updateSyncBadge();
     $('modalSettings').classList.add('hidden');
-    showToast('Ayar kaydedildi!');
+    updateTopbar();
+    showToast('Firebase URL kaydedildi!');
   };
 
   // Ses açılınca müziği aşağıdaki genel tıklama dinleyicisi başlatır.
   $('btnToggleAudio').onclick = () => {
     audio.muted = !audio.muted;
-    updateAudioButton();
+    $('btnToggleAudio').textContent = audio.muted ? '🔇 SES' : '🔊 SES';
+    $('btnToggleAudio').classList.toggle('red', audio.muted);
     if (audio.muted) stopMenuMusic();
   };
 
   // Tarayıcılar sesi ilk etkileşimden önce engellediği için menü müziği de burada başlar.
   document.addEventListener('click', (e) => {
     if (!e.target.closest('button')) return;
-    playClickSound();
+    playClick();
     if (isInMenu()) startMenuMusic();
   });
 
-  updateAudioButton();
-  updateSyncBadge();
+  updateTopbar();
 }

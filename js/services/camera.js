@@ -10,7 +10,7 @@ export function stopCamera() {
 }
 
 export async function openCamera(video) {
-  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 320 }, audio: false });
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 280, height: 280 }, audio: false });
   video.srcObject = stream;
 }
 
@@ -25,5 +25,5 @@ export function captureSquare(source, width, height, canvas, { mirror = false } 
   }
   ctx.drawImage(source, (width - size) / 2, (height - size) / 2, size, size, 0, 0, canvas.width, canvas.height);
   ctx.restore();
-  return canvas.toDataURL('image/jpeg', 0.65);
+  return canvas.toDataURL('image/jpeg', 0.6);
 }

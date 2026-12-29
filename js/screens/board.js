@@ -1,68 +1,61 @@
+// Tahta / TV ekranı: odayı yalnızca izler.
+import { ROLES } from '../config.js';
 import { state, randomRoomCode } from '../state.js';
-import { startPolling, onBroadcast } from '../services/sync.js';
-import { $, showToast, avatarHtml } from '../ui/dom.js';
-import { showScreen, updateRoomPill } from '../ui/router.js';
+import { startPolling } from '../services/roomSync.js';
+import { $, showToast, readRoomCode, playerCardHtml } from '../ui/dom.js';
+import { showScreen } from '../ui/router.js';
 import { renderWinStage } from '../ui/winStage.js';
-import { playEjectionAnimation } from '../ui/ejection.js';
 
-function playerCardHtml(p, showVotes) {
+function badgesHtml(p, sum, winner) {
+  const votes = (sum.tallies && sum.tallies[p.id]) || 0;
   return `
-    <div class="p-card ${p.alive ? '' : 'dead'}">
-      <div style="display:flex; align-items:center; gap:10px;">
-        ${avatarHtml(p.photo)}
-        <span class="p-name">${p.name}</span>
-      </div>
-      <span class="crew-badge ${p.alive ? 'b-alive' : 'b-dead'}">${p.alive ? 'ONLINE' : p.status}</span>
-      ${showVotes ? `<span class="crew-badge" style="background:#f5c518; color:#1f1400;">🗳️ ${p.votes || 0} OY</span>` : ''}
-      ${p.role ? `<span class="crew-badge b-role">${p.role}</span>` : ''}
-    </div>
+    <span class="crew-badge ${p.alive ? 'b-alive' : 'b-dead'}">${p.alive ? 'ONLINE' : (p.status || 'ELENDİ')}</span>
+    ${sum.showVotes ? `<span class="crew-badge" style="background:#f5c518;color:#1f1400;">🗳️ ${votes} OY</span>` : ''}
+    ${(!p.alive || winner) && p.role ? `<span class="crew-badge b-role">${ROLES[p.role].label}</span>` : ''}
   `;
 }
 
-function renderBoardSummary(data) {
-  if (!data) return;
+export function renderBoard(_room, { st, round, list }) {
+  const sum = st.summary || {};
+  const aliveCount = list.filter(p => p.alive).length;
   $('boardWaiting').classList.add('hidden');
   $('boardSummary').classList.remove('hidden');
-  $('boardBanner').className = data.good ? 'banner good' : 'banner';
-  $('boardDayTag').textContent = data.phaseLabel || (data.winner ? 'OYUN BİTTİ' : `GÜN ${data.day} BİTTİ`);
-  $('boardHeadline').textContent = data.headline;
-  $('boardDetail').textContent = data.detail || '';
-  $('boardAliveCount').textContent = data.aliveCount;
-  $('boardDeadCount').textContent = data.deadCount;
-  renderWinStage('boardWinStage', data.winner, data.players);
-  $('boardPlayersGrid').innerHTML = (data.players || []).map(p => playerCardHtml(p, data.showVotes)).join('');
-  playEjectionAnimation(data.ejected);
+  $('boardAliveCount').textContent = aliveCount;
+  $('boardDeadCount').textContent = list.length - aliveCount;
+  $('boardBanner').className = sum.good === false ? 'banner' : 'banner good';
+  $('boardDayTag').textContent = sum.phaseLabel || `TUR ${round}`;
+  $('boardHeadline').textContent = sum.headline || 'LOBİ';
+  $('boardDetail').textContent = sum.detail || `${list.length} oyuncu bağlı.`;
+  renderWinStage('boardWinStage', st.winner, list);
+  $('boardPlayersGrid').innerHTML = list.map(p => playerCardHtml(p, badgesHtml(p, sum, st.winner))).join('');
 }
 
-// Bekleme ekranına döner ve geçerli oda kodunu dinlemeye başlar.
-function listenToRoom() {
+function showWaiting() {
+  $('inputBoardCode').value = state.roomCode;
   $('boardCodeText').textContent = state.roomCode;
-  updateRoomPill();
   $('boardWaiting').classList.remove('hidden');
   $('boardSummary').classList.add('hidden');
-  startPolling(renderBoardSummary);
 }
 
 export function initBoard() {
-  onBroadcast(renderBoardSummary);
-
   $('btnModeBoard').onclick = () => {
-    $('inputBoardCode').value = state.roomCode;
+    state.roleMode = 'board';
+    showWaiting();
     showScreen('screenBoard');
-    listenToRoom();
+    startPolling();
   };
 
   $('btnBoardConnect').onclick = () => {
-    const code = ($('inputBoardCode').value || '').replace(/\D/g, '').slice(0, 4);
-    if (code.length !== 4) return showToast('Lütfen 4 haneli kod gir!');
+    const code = readRoomCode('inputBoardCode');
+    if (!code) return showToast('4 haneli kod gir!');
     state.roomCode = code;
-    showToast('Oda ' + state.roomCode + ' bağlandı!');
-    listenToRoom();
+    $('boardCodeText').textContent = code;
+    startPolling();
   };
 
   $('btnBoardChangeCode').onclick = () => {
     state.roomCode = randomRoomCode();
-    $('inputBoardCode').value = state.roomCode;
-    listenToRoom();
+    showWaiting();
+    startPolling();
   };
 }

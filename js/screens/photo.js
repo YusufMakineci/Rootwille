@@ -3,29 +3,10 @@ import { stopCamera, openCamera, isCameraSupported, isCameraOpen, captureSquare 
 import { $, showToast } from '../ui/dom.js';
 import { showScreen } from '../ui/router.js';
 
-let onAllDone = () => {};
-
-export function startPhotoRegistration() {
-  state.photoIdx = 0;
-  openPhotoStep();
-}
-
-function openPhotoStep() {
-  const p = state.players[state.photoIdx];
-  if (!p) {
-    stopCamera();
-    onAllDone();
-    return;
-  }
-  $('photoProgressPill').textContent = `KAYIT ${state.photoIdx + 1} / ${state.players.length}`;
-  $('photoPlayerName').textContent = `${p.name}, sıra sizde!`;
+export function openPhotoStep() {
+  $('photoTitle').textContent = `${state.myName}, fotoğrafın`;
   showScreen('screenPhoto');
   startCamera();
-}
-
-function nextPlayer() {
-  state.photoIdx += 1;
-  openPhotoStep();
 }
 
 // Canlı kamera görüntüsü ile çekilmiş fotoğraf önizlemesi arasında geçiş yapar.
@@ -40,37 +21,30 @@ function setPreviewMode(hasPhoto) {
 async function startCamera() {
   stopCamera();
   setPreviewMode(false);
-  state.currentPhotoData = null;
+  state.myPhoto = '';
   const status = $('camStatus');
-  status.textContent = 'Kamera açılıyor...';
-
   if (!isCameraSupported()) {
-    status.textContent = 'Kamera izni yok — aşağıdaki yedek butonu kullanabilirsin.';
+    status.textContent = 'Kamera yok — yedek butonu kullan.';
     return;
   }
   try {
     await openCamera($('camVideo'));
-    status.textContent = 'Hazır! Gülümse ve çek 📸';
+    status.textContent = 'Hazır! Çek 📸';
   } catch (_e) {
-    status.textContent = 'Kamera açılamadı — aşağıdaki yedek butondan çekebilirsin.';
+    status.textContent = 'Kamera izni verilmedi — yedek butonu kullan.';
   }
 }
 
-function showCaptured(dataUrl, statusText) {
-  state.currentPhotoData = dataUrl;
+function showCaptured(dataUrl) {
+  state.myPhoto = dataUrl;
   $('camPreview').src = dataUrl;
   setPreviewMode(true);
-  $('camStatus').textContent = statusText;
 }
 
 function snapPhoto() {
   const video = $('camVideo');
-  if (!isCameraOpen() || !video.videoWidth) {
-    showToast('Kamera hazır değil, yedek butonu kullan.');
-    return;
-  }
-  const dataUrl = captureSquare(video, video.videoWidth, video.videoHeight, $('camCanvas'), { mirror: true });
-  showCaptured(dataUrl, 'Harika çıktı! Onayla ve sonraki oyuncuya ver.');
+  if (!isCameraOpen() || !video.videoWidth) return showToast('Kamera hazır değil.');
+  showCaptured(captureSquare(video, video.videoWidth, video.videoHeight, $('camCanvas'), { mirror: true }));
 }
 
 function loadPhotoFile(e) {
@@ -79,7 +53,7 @@ function loadPhotoFile(e) {
   const reader = new FileReader();
   reader.onload = (ev) => {
     const img = new Image();
-    img.onload = () => showCaptured(captureSquare(img, img.width, img.height, $('camCanvas')), 'Fotoğraf yüklendi!');
+    img.onload = () => showCaptured(captureSquare(img, img.width, img.height, $('camCanvas')));
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
@@ -87,14 +61,12 @@ function loadPhotoFile(e) {
 }
 
 export function initPhoto({ onDone }) {
-  onAllDone = onDone;
   $('btnSnapPhoto').onclick = snapPhoto;
   $('btnRetakePhoto').onclick = startCamera;
   $('inputFilePhoto').onchange = loadPhotoFile;
-  $('btnSkipPhoto').onclick = nextPlayer;
-  $('btnConfirmPhoto').onclick = () => {
-    const p = state.players[state.photoIdx];
-    if (p) p.photo = state.currentPhotoData || '';
-    nextPlayer();
+  $('btnConfirmPhoto').onclick = onDone;
+  $('btnSkipPhoto').onclick = () => {
+    state.myPhoto = '';
+    onDone();
   };
 }

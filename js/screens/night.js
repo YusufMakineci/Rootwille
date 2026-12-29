@@ -1,88 +1,89 @@
 import { ROLES } from '../config.js';
-import { state, findPlayer, alivePlayers } from '../state.js';
-import { publishToBoard } from '../game/summary.js';
+import { state, uid } from '../state.js';
+import { currentRound, nightActions, nightActors } from '../game/rules.js';
+import { tryResolveNight } from '../game/resolve.js';
+import { dbGet, dbPatch } from '../services/roomStore.js';
+import { applyRoom, refreshRoom } from '../services/roomSync.js';
 import { $, showToast, renderTargets } from '../ui/dom.js';
 import { showScreen } from '../ui/router.js';
-import { openLock } from './lock.js';
 
-let onNightOver = () => {};
+const CONFIRM_LABELS = { ENGINEER: 'GECEYİ ONAYLA', ANALYST: 'TARA & GÖNDER' };
 
-const currentPlayer = () => findPlayer(state.turnQueue[state.turnIdx]);
+export function renderNight(room, { round, list }) {
+  const me = room.players && room.players[uid];
+  const isHost = room.hostId === uid;
+  const actions = nightActions(room, round);
 
-export function startNight() {
-  state.hackerTarget = null;
-  state.protectedTarget = null;
-  state.turnQueue = alivePlayers().map(p => p.id);
-  state.turnIdx = 0;
-  publishToBoard({
-    phaseLabel: `GECE ${state.round} BAŞLADI`,
-    headline: `🌙 GECE ${state.round} BAŞLADI`,
-    detail: 'Herkes sırayla telefonunu alıp gizli görevini yapıyor...'
-  });
-  openTurn();
+  $('nightPhaseTag').textContent = `GECE ${round}`;
+  if (me && me.alive) renderMyAction(room, me, list, actions[uid] !== undefined);
+  else renderSpectator(me);
+
+  const actors = nightActors(list);
+  const doneCount = actors.filter(a => actions[a.id] !== undefined).length;
+  $('nightProgressText').textContent = `Gece aksiyonu: ${doneCount} / ${actors.length} tamamlandı`;
+  $('btnHostForceResolveNight').classList.toggle('hidden', !isHost);
+  showScreen('screenNight');
+  if (isHost) tryResolveNight(room);
 }
 
-function openTurn() {
-  const p = currentPlayer();
-  if (!p) return onNightOver();
-  openLock(p, `GECE ${state.round}`, openAction);
+function renderSpectator(me) {
+  $('actionRoleTag').textContent = 'İZLEYİCİ';
+  $('actionPlayerName').textContent = me ? me.name : 'Oyuncu';
+  $('actionDesc').textContent = 'Sistemden düştün. Gece bitene kadar bekle.';
+  $('actionTargets').innerHTML = '';
+  $('btnConfirmAction').classList.add('hidden');
 }
 
-function canTarget(actor, target) {
-  if (actor.role === 'HACKER') return target.role !== 'HACKER';
-  if (actor.role === 'ANALYST') return target.id !== actor.id;
-  return actor.role === 'ANTIVIRUS'; // doktor kendini de koruyabilir
-}
-
-const CONFIRM_LABELS = { ENGINEER: 'TAMAM & DEVRET', ANALYST: 'TARA' };
-
-function openAction() {
-  const p = currentPlayer();
-  const r = ROLES[p.role];
-  state.selectedId = null;
-  state.scanDone = false;
+function renderMyAction(room, me, list, alreadySent) {
+  const r = ROLES[me.role];
   $('roleBanner').className = r.isBad ? 'banner' : 'banner good';
   $('actionRoleTag').textContent = r.label;
-  $('actionPlayerName').textContent = p.name;
+  $('actionPlayerName').textContent = me.name;
   $('actionDesc').textContent = r.desc;
-  $('actionFeedback').classList.add('hidden');
-  $('btnConfirmAction').textContent = CONFIRM_LABELS[p.role] || 'ONAYLA & DEVRET';
 
-  const targets = alivePlayers().filter(t => canTarget(p, t));
-  renderTargets($('actionTargets'), targets, r.isBad ? 'danger-sel' : 'selected', (t) => {
-    if (state.scanDone) return false;
-    state.selectedId = t.id;
+  const canPick = me.role !== 'ENGINEER' && !alreadySent && !state.scannedResult;
+  const targets = canPick ? list.filter(t => t.alive && (me.role !== 'ANALYST' || t.id !== uid)) : [];
+  renderTargets($('actionTargets'), targets, state.selectedTarget, r.isBad ? 'danger-sel' : 'selected', (id) => {
+    state.selectedTarget = id;
+    applyRoom(room);
   });
-  showScreen('screenAction');
-}
 
-function showScanResult() {
-  const t = findPlayer(state.selectedId);
-  const isHacker = t.role === 'HACKER';
-  const fb = $('actionFeedback');
-  fb.className = isHacker ? 'banner mt-3' : 'banner good mt-3';
-  fb.textContent = isHacker ? `⚠️ ${t.name} = IMPOSTOR!` : `✓ ${t.name} = TEMİZ`;
-  state.scanDone = true;
-  $('btnConfirmAction').textContent = 'TAMAM & DEVRET';
-}
-
-function confirmAction() {
-  const { role } = currentPlayer();
-  if (role === 'HACKER') {
-    if (state.selectedId === null) return showToast('Önce bir hedef seç!');
-    state.hackerTarget = state.selectedId;
-  } else if (role === 'ANTIVIRUS') {
-    if (state.selectedId === null) return showToast('Önce koruyacağın kişiyi seç!');
-    state.protectedTarget = state.selectedId;
-  } else if (role === 'ANALYST' && !state.scanDone) {
-    if (state.selectedId === null) return showToast('Önce tarayacağın kişiyi seç!');
-    return showScanResult();
+  const scan = state.scannedResult;
+  if (scan) {
+    $('actionFeedback').className = scan.isBad ? 'banner mt-3' : 'banner good mt-3';
+    $('actionFeedback').textContent = scan.text;
   }
-  state.turnIdx += 1;
-  openTurn();
+  $('actionFeedback').classList.toggle('hidden', !scan);
+
+  $('btnConfirmAction').classList.remove('hidden');
+  $('btnConfirmAction').disabled = alreadySent;
+  $('btnConfirmAction').textContent = alreadySent ? '✓ AKSİYON GÖNDERİLDİ' : (CONFIRM_LABELS[me.role] || 'HEDEFİ GÖNDER');
 }
 
-export function initNight({ onDone }) {
-  onNightOver = onDone;
-  $('btnConfirmAction').onclick = confirmAction;
+async function submitAction() {
+  const room = await dbGet(state.roomCode);
+  if (!room) return;
+  const me = room.players[uid];
+  if (!me || !me.alive) return;
+
+  const targetId = state.selectedTarget;
+  if (me.role !== 'ENGINEER' && !targetId) return showToast('Önce bir hedef seç!');
+  if (me.role === 'ANALYST') {
+    const target = room.players[targetId];
+    const isBad = target.role === 'HACKER';
+    state.scannedResult = { isBad, text: isBad ? `⚠️ ${target.name} = IMPOSTOR!` : `✓ ${target.name} = TEMİZ` };
+  }
+  await dbPatch(state.roomCode, `nights/${currentRound(room)}/actions/${uid}`, { targetId: targetId || null, at: Date.now() });
+  state.selectedTarget = null;
+  await refreshRoom();
+}
+
+async function forceResolve() {
+  await dbPatch(state.roomCode, 'state/forceResolveNight', true);
+  await tryResolveNight(await dbGet(state.roomCode));
+}
+
+export function initNight() {
+  $('btnConfirmAction').onclick = submitAction;
+  $('btnHostForceResolveNight').onclick = forceResolve;
 }

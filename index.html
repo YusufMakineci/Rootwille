@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ROOTVILLE // Among Us Teması</title>
+  <title>ROOTVILLE // Online Multiplayer</title>
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/photo.css" />
@@ -16,217 +16,222 @@
   <div class="app">
     <div class="topbar">
       <div class="brand">
-        <span>🚀 ROOTVILLE</span>
+        <span>🚀 ROOTVILLE ONLINE</span>
         <span id="topRoomPill" class="pill hidden">ODA ----</span>
         <span id="topSyncPill" class="pill warn">YEREL MOD</span>
+        <span id="topMePill" class="pill hidden">SEN: -</span>
       </div>
       <div class="btn-row">
         <button id="btnToggleAudio" class="btn-chip">🔊 SES</button>
-        <button id="btnOpenSettings" class="btn-chip cyan">AYAR</button>
-        <button id="btnHome" class="btn-chip red hidden">ANA MENÜ</button>
+        <button id="btnOpenSettings" class="btn-chip cyan">FIREBASE AYAR</button>
+        <button id="btnHome" class="btn-chip red hidden">ÇIKIŞ</button>
       </div>
     </div>
 
-    <!-- HOME SCREEN -->
+    <!-- HOME -->
     <div id="screenHome" class="card center-card">
       <h1 class="hero">ROOTVILLE</h1>
-      <p class="sub">Tek telefonda gizli oyna, her gün bitince özet otomatik tahtaya düşsün.</p>
+      <p class="sub">Herkes kendi telefonundan odaya girer. Gece aksiyonu ve oylama online senkronlanır.</p>
       <div class="mode-grid">
-        <button id="btnModePhone" class="mode-btn featured">
-          <span class="mode-tag">★ ÖNERİLEN • PASS &amp; PLAY</span>
-          <span class="mode-title">TEK TELEFON (OYNA)</span>
-          <span class="mode-desc">Telefon elden ele dolaşır. Gün bitince özet otomatik tahtaya gönderilir.</span>
+        <button id="btnCreateRoom" class="mode-btn featured">
+          <span class="mode-tag">HOST • YENİ ODA</span>
+          <span class="mode-title">ODA KUR (KURUCU)</span>
+          <span class="mode-desc">4 haneli kod aç, rol sayılarını ayarla, oyuncular gelince oyunu başlat.</span>
+        </button>
+        <button id="btnJoinRoom" class="mode-btn">
+          <span class="mode-tag">OYUNCU • KENDİ TELEFONUN</span>
+          <span class="mode-title">ODAYA KATIL</span>
+          <span class="mode-desc">İsmini ve fotoğrafını gir, kendi ekranından gizli gece/oylama aksiyonunu yap.</span>
         </button>
         <button id="btnModeBoard" class="mode-btn board">
           <span class="mode-tag">BÜYÜK EKRAN / PROJEKSİYON</span>
           <span class="mode-title">TAHTA / TV EKRANI</span>
-          <span class="mode-desc">4 haneli oda kodunu açar ve gün sonu özetini otomatik yansıtır.</span>
+          <span class="mode-desc">Lobi, gece durumu, oylama ve uzaya fırlatma animasyonunu canlı yansıt.</span>
         </button>
       </div>
     </div>
 
-    <!-- PHONE SETUP -->
-    <div id="screenSetup" class="card center-card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
-        <span class="mono" style="font-size:12px; color:var(--antivirus); font-weight:900;">ODA KODU (TAHTADAKİ KOD)</span>
+    <!-- HOST SETUP -->
+    <div id="screenHostSetup" class="card center-card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="mono" style="font-size:12px; color:var(--antivirus); font-weight:900;">ODA KODU</span>
         <button id="btnRandCode" class="btn-chip">RASTGELE</button>
       </div>
-      <input id="inputPhoneCode" class="input-box mono text-center" style="font-size:24px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" placeholder="1483" />
+      <input id="inputHostCode" class="input-box mono text-center mt-2" style="font-size:26px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" />
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px;">
-        <span class="mono" style="font-size:12px; color:var(--muted); font-weight:900;">OYUNCULAR</span>
-        <button id="btnAddPlayer" class="btn-chip">+ EKLE</button>
-      </div>
-      <div id="playerInputs" class="grid-2"></div>
+      <input id="inputHostName" class="input-box mt-3" placeholder="Kurucu adı (örn. Yusuf)" />
 
       <div style="margin-top:14px; padding:12px; background:#080d1a; border:2.5px solid #000; border-radius:14px;">
-        <div class="mono" style="font-size:11px; color:var(--antivirus); font-weight:900; margin-bottom:8px; text-align:center;">ROL SAYILARINI AYARLA</div>
+        <div class="mono" style="font-size:11px; color:var(--antivirus); font-weight:900; margin-bottom:8px; text-align:center;">ROL SAYILARI</div>
         <div class="grid-2" style="gap:8px;">
           <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
-            <span class="mono" style="font-size:11px; color:#ff6b6b; font-weight:900;">IMPOSTOR</span>
+            <span class="mono" style="font-size:11px; color:#ff6b6b;">IMPOSTOR</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <button id="btnImpMinus" class="btn-chip" style="padding:3px 8px;">-</button>
-              <span id="cntImp" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <span id="cntImp" class="mono">1</span>
               <button id="btnImpPlus" class="btn-chip" style="padding:3px 8px;">+</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
-            <span class="mono" style="font-size:11px; color:#38fedc; font-weight:900;">DOKTOR</span>
+            <span class="mono" style="font-size:11px; color:#38fedc;">DOKTOR</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <button id="btnDocMinus" class="btn-chip" style="padding:3px 8px;">-</button>
-              <span id="cntDoc" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <span id="cntDoc" class="mono">1</span>
               <button id="btnDocPlus" class="btn-chip" style="padding:3px 8px;">+</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
-            <span class="mono" style="font-size:11px; color:#f5c518; font-weight:900;">ANALİST</span>
+            <span class="mono" style="font-size:11px; color:#f5c518;">ANALİST</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <button id="btnAnaMinus" class="btn-chip" style="padding:3px 8px;">-</button>
-              <span id="cntAna" class="mono" style="font-size:13px; font-weight:900;">1</span>
+              <span id="cntAna" class="mono">1</span>
               <button id="btnAnaPlus" class="btn-chip" style="padding:3px 8px;">+</button>
             </div>
           </div>
           <div style="display:flex; align-items:center; justify-content:space-between; background:#141e38; padding:6px 10px; border-radius:10px; border:2px solid #000;">
-            <span class="mono" style="font-size:11px; color:#11d95e; font-weight:900;">CREWMATE</span>
-            <span id="cntCrew" class="mono" style="font-size:13px; font-weight:900;">3</span>
+            <span class="mono" style="font-size:11px; color:#11d95e;">CREWMATE</span>
+            <span id="cntCrew" class="mono">OTOMATİK</span>
           </div>
         </div>
       </div>
 
-      <p id="roleDistText" class="mono text-center mt-3" style="font-size:12px; color:#cbd5e1;"></p>
-
-      <button id="btnStartGame" class="btn-green mt-4">OYUNU BAŞLAT</button>
+      <button id="btnCreateRoomSubmit" class="btn-green mt-4">ODAYI AÇ &amp; LOBİYE GİR</button>
     </div>
 
-    <!-- PHONE PRIVACY LOCK -->
-    <div id="screenLock" class="card center-card hidden">
-      <div class="lock-box">
-        <img id="lockPhoto" class="player-avatar-lg hidden" alt="Oyuncu Fotoğrafı" />
-        <div id="lockVisor" class="lock-visor"></div>
-        <span id="lockPhase" class="pill">GECE 1</span>
-        <h2 id="lockName" style="font-size:32px; margin:0;">Oyuncu</h2>
-        <p style="color:var(--muted); margin:0; max-width:300px;">Telefonu eline al. Kimse bakmıyorsa gizli ekranı aç.</p>
-        <button id="btnRevealSecret" class="btn-primary mt-2">GİZLİ EKRANI AÇ</button>
-      </div>
+    <!-- JOIN FORM -->
+    <div id="screenJoin" class="card center-card hidden">
+      <h2 style="margin:0 0 10px;">Odaya Katıl</h2>
+      <label class="mono" style="font-size:12px; color:var(--antivirus);">4 HANELİ ODA KODU</label>
+      <input id="inputJoinCode" class="input-box mono text-center mt-2" style="font-size:26px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" placeholder="1483" />
+      <label class="mono mt-3" style="display:block; font-size:12px; color:var(--muted);">OYUNCU ADIN</label>
+      <input id="inputJoinName" class="input-box mt-2" placeholder="Adını yaz" />
+      <button id="btnJoinSubmit" class="btn-primary mt-4">FOTOĞRAF ÇEK &amp; GİR</button>
     </div>
 
-    <!-- SQUID GAME STYLE PHOTO REGISTRATION -->
+    <!-- PHOTO STEP -->
     <div id="screenPhoto" class="card center-card hidden">
       <div class="text-center">
-        <span id="photoProgressPill" class="pill ok">KAYIT 1 / 6</span>
-        <h2 id="photoPlayerName" style="font-size:28px; margin:10px 0 4px;">Yusuf, sıra sizde!</h2>
-        <p style="color:var(--muted); font-size:13px; margin:0 0 14px;">Squid Game tarzı oyuncu kartı için fotoğraf çekinin.</p>
+        <span class="pill ok">KART FOTOĞRAFI</span>
+        <h2 id="photoTitle" style="font-size:24px; margin:10px 0 4px;">Oyuncu Kartı</h2>
+        <p style="color:var(--muted); font-size:13px; margin:0 0 12px;">Diğer oyuncular seni lobi ve oylamada bu fotoğrafla görür.</p>
       </div>
-
       <div class="cam-frame">
         <video id="camVideo" autoplay playsinline muted></video>
-        <img id="camPreview" class="hidden no-flip" alt="Çekilen fotoğraf" />
+        <img id="camPreview" class="hidden" alt="Önizleme" />
         <canvas id="camCanvas" width="240" height="240" class="hidden"></canvas>
       </div>
       <p id="camStatus" class="mono text-center mt-2" style="font-size:11px; color:var(--analyst);"></p>
-
       <div class="btn-row mt-3" style="justify-content:center;">
-        <button id="btnSnapPhoto" class="btn-primary">📸 FOTOĞRAF ÇEK</button>
-        <button id="btnRetakePhoto" class="btn-dark hidden">TEKRAR ÇEK</button>
+        <button id="btnSnapPhoto" class="btn-primary">📸 ÇEK</button>
+        <button id="btnRetakePhoto" class="btn-dark hidden">TEKRAR</button>
       </div>
-
       <label class="btn-chip cyan mt-3" style="display:block; text-align:center; cursor:pointer; padding:10px;">
-        GALERİDEN / KAMERADAN SEÇ (YEDEK)
+        GALERİ / KAMERA YEDEK
         <input id="inputFilePhoto" type="file" accept="image/*" capture="user" class="hidden" />
       </label>
-
       <div class="grid-2 mt-4">
-        <button id="btnSkipPhoto" class="btn-dark">FOTOĞRAFSIZ GEÇ</button>
-        <button id="btnConfirmPhoto" class="btn-green" disabled>ONAYLA &amp; DEVAM</button>
+        <button id="btnSkipPhoto" class="btn-dark">FOTOĞRAFSIZ GİR</button>
+        <button id="btnConfirmPhoto" class="btn-green" disabled>LOBİYE GİR</button>
       </div>
     </div>
 
-    <!-- PHONE NIGHT ACTION / ROLE -->
-    <div id="screenAction" class="card center-card hidden">
+    <!-- LOBBY -->
+    <div id="screenLobby" class="card center-card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <span class="mono" style="font-size:12px; color:var(--antivirus);">BEKLEME LOBİSİ</span>
+          <div id="lobbyCode" class="giant-code" style="font-size:44px; margin:2px 0;">----</div>
+        </div>
+        <span id="lobbyCountPill" class="pill ok">0 OYUNCU</span>
+      </div>
+      <div id="lobbyPlayers" class="grid-board mt-3"></div>
+      <p id="lobbyRoleSummary" class="mono text-center mt-3" style="font-size:12px; color:#cbd5e1;"></p>
+      <button id="btnHostStartMatch" class="btn-green mt-4 hidden">OYUNU BAŞLAT (EN AZ 4 KİŞİ)</button>
+      <p id="lobbyWaitText" class="mono text-center mt-3" style="font-size:12px; color:var(--analyst);">Kurucunun oyunu başlatması bekleniyor...</p>
+    </div>
+
+    <!-- ONLINE NIGHT / ACTION -->
+    <div id="screenNight" class="card center-card hidden">
       <div id="roleBanner" class="banner">
-        <div id="actionRoleTag" class="mono" style="font-size:13px; font-weight:900;">ROL</div>
-        <h2 id="actionPlayerName" style="margin:6px 0; font-size:28px;">İsim</h2>
-        <p id="actionDesc" style="margin:0; font-size:14px; color:#e2e8f0;"></p>
+        <div id="nightPhaseTag" class="mono" style="font-size:12px; color:var(--analyst);">GECE 1</div>
+        <div id="actionRoleTag" class="mono mt-2" style="font-size:15px; font-weight:900;">ROL</div>
+        <h2 id="actionPlayerName" style="margin:6px 0; font-size:26px;">İsim</h2>
+        <p id="actionDesc" style="margin:0; font-size:14px;"></p>
       </div>
       <div id="actionTargets" class="grid-2 mt-3"></div>
       <div id="actionFeedback" class="banner good mt-3 hidden"></div>
-      <button id="btnConfirmAction" class="btn-green mt-4">ONAYLA &amp; DEVRET</button>
+      <button id="btnConfirmAction" class="btn-green mt-4">AKSİYONU GÖNDER</button>
+      <p id="nightProgressText" class="mono text-center mt-3" style="font-size:12px; color:var(--muted);"></p>
+      <button id="btnHostForceResolveNight" class="btn-amber mt-2 hidden">KURUCU: GECEYİ ÇÖZÜMLE</button>
     </div>
 
-    <!-- PHONE DAY / VOTE -->
+    <!-- ONLINE DAY / VOTE -->
     <div id="screenDay" class="card center-card hidden">
       <div id="morningBanner" class="banner">
-        <div class="mono" style="font-size:12px; font-weight:900; color:var(--analyst);">EMERGENCY MEETING</div>
+        <div class="mono" style="font-size:12px; color:var(--analyst);">GÜNDÜZ • OYLAMA</div>
         <h2 id="morningTitle" style="margin:6px 0; font-size:24px;">Sabah Raporu</h2>
-        <p id="morningSub" style="margin:0; font-size:13px; color:#e2e8f0;"></p>
+        <p id="morningSub" style="margin:0; font-size:13px;"></p>
       </div>
 
-      <p class="mono mt-4 text-center" style="font-size:12px; color:var(--muted); font-weight:900;">
-        GİZLİ OYLAMA: HERKES SIRAYLA TELEFONU ALIP GİZLİCE OY VERECEK.
-      </p>
-      <button id="btnStartSecretVote" class="btn-amber mt-3">GİZLİ OYLAMAYI BAŞLAT</button>
-    </div>
-
-    <!-- PHONE SECRET VOTE STEP -->
-    <div id="screenVoteTurn" class="card center-card hidden">
-      <div class="text-center">
-        <span id="voteProgressPill" class="pill warn">OY 1 / 6</span>
-        <h2 id="votePlayerName" style="font-size:26px; margin:8px 0 4px;">Yusuf, sıra sizde!</h2>
-        <p style="color:var(--muted); font-size:13px; margin:0 0 12px;">Gizlice birini seç veya pas geç.</p>
+      <div id="voteArea" class="mt-4">
+        <p class="mono text-center" style="font-size:12px; color:var(--antivirus);">GİZLİ OYUNU SEÇ (SADECE SEN GÖRÜRSÜN)</p>
+        <div id="voteTargets" class="grid-2 mt-2"></div>
+        <div class="grid-2 mt-3">
+          <button id="btnPassVote" class="btn-amber">PAS GEÇ</button>
+          <button id="btnConfirmVote" class="btn-red" disabled>OYU GÖNDER</button>
+        </div>
+        <p id="voteStatusText" class="mono text-center mt-3" style="font-size:12px; color:var(--muted);"></p>
       </div>
-      <div id="voteTargets" class="grid-2 mt-2"></div>
-      <button id="btnPassVote" class="btn-amber mt-3">PAS GEÇ</button>
-      <button id="btnConfirmVote" class="btn-red mt-3" disabled>OYU VER &amp; DEVRET</button>
+      <button id="btnHostForceResolveVote" class="btn-amber mt-2 hidden">KURUCU: OYLAMAYI BİTİR</button>
     </div>
 
-    <!-- PHONE END OF DAY -->
+    <!-- END OF DAY / GAME OVER -->
     <div id="screenDayEnd" class="card center-card hidden">
       <div id="dayEndBanner" class="banner">
-        <div id="dayEndTag" class="mono" style="font-size:12px; font-weight:900; color:var(--analyst);">GÜN 1 BİTTİ</div>
+        <div id="dayEndTag" class="mono" style="font-size:12px; color:var(--analyst);">GÜN 1 BİTTİ</div>
         <h2 id="dayEndTitle" style="margin:6px 0; font-size:26px;">Sonuç</h2>
-        <p id="dayEndSub" style="margin:0; font-size:14px; color:#e2e8f0;"></p>
+        <p id="dayEndSub" style="margin:0; font-size:14px;"></p>
       </div>
       <div id="phoneWinStage" class="win-stage hidden"></div>
-      <p id="autoSyncStatus" class="mono text-center mt-3" style="font-size:12px; color:var(--engineer);">Tahtaya otomatik gönderiliyor...</p>
-      <button id="btnNextNight" class="btn-primary mt-3">SONRAKİ GECEYE GEÇ</button>
-      <button id="btnNewMatch" class="btn-green mt-3 hidden">YENİ OYUN BAŞLAT</button>
+      <button id="btnHostNextNight" class="btn-primary mt-4 hidden">SONRAKİ GECEYE GEÇ</button>
+      <button id="btnHostNewMatch" class="btn-green mt-4 hidden">YENİ OYUN (LOBİYE DÖN)</button>
+      <p id="endWaitText" class="mono text-center mt-3" style="font-size:12px; color:var(--analyst);">Kurucunun sonraki turu başlatması bekleniyor...</p>
     </div>
 
-    <!-- BOARD SCREEN -->
+    <!-- BOARD -->
     <div id="screenBoard" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <div>
-          <span class="mono" style="font-size:12px; color:var(--antivirus); font-weight:900;">TAHTA / TV MODU</span>
-          <h2 style="margin:2px 0 0; font-size:24px;">Canlı Gün Sonu Özeti</h2>
+          <span class="mono" style="font-size:12px; color:var(--antivirus);">TAHTA / TV MODU</span>
+          <h2 style="margin:2px 0 0; font-size:24px;">Canlı Oda Durumu</h2>
         </div>
         <button id="btnBoardChangeCode" class="btn-chip cyan">KOD DEĞİŞTİR</button>
       </div>
 
-      <div id="boardWaiting" class="text-center" style="padding:28px 10px;">
-        <p class="mono" style="color:var(--muted); margin:0;">TELEFONDAKİ 4 HANELİ KODU GİR:</p>
-        <div style="display:flex; gap:10px; justify-content:center; align-items:center; max-width:340px; margin:14px auto;">
-          <input id="inputBoardCode" class="input-box mono text-center" style="font-size:28px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" placeholder="1483" />
-          <button id="btnBoardConnect" class="btn-primary" style="width:auto; padding:14px 20px; white-space:nowrap;">BAĞLAN</button>
+      <div id="boardWaiting" class="text-center" style="padding:24px 10px;">
+        <p class="mono" style="color:var(--muted); margin:0;">4 HANELİ ODA KODUNU GİR:</p>
+        <div style="display:flex; gap:10px; justify-content:center; max-width:340px; margin:12px auto;">
+          <input id="inputBoardCode" class="input-box mono text-center" style="font-size:28px; letter-spacing:0.2em;" maxlength="4" inputmode="numeric" />
+          <button id="btnBoardConnect" class="btn-primary" style="width:auto; padding:14px 20px;">BAĞLAN</button>
         </div>
         <div id="boardCodeText" class="giant-code">1483</div>
-        <p style="color:#cbd5e1; margin:0;">BEKLENİYOR... Telefon gün sonu özetini otomatik yollayacak.</p>
       </div>
 
       <div id="boardSummary" class="hidden mt-3">
         <div id="boardBanner" class="banner">
-          <div id="boardDayTag" class="mono" style="font-size:14px; font-weight:900; color:var(--analyst);">GÜN 1 BİTTİ</div>
-          <h1 id="boardHeadline" style="font-size:clamp(28px, 5vw, 48px); margin:8px 0;">Sonuç</h1>
-          <p id="boardDetail" style="font-size:16px; margin:0; color:#e2e8f0;"></p>
+          <div id="boardDayTag" class="mono" style="font-size:14px; color:var(--analyst);">LOBİ</div>
+          <h1 id="boardHeadline" style="font-size:clamp(26px, 5vw, 44px); margin:8px 0;">Bekleniyor</h1>
+          <p id="boardDetail" style="font-size:15px; margin:0;"></p>
         </div>
         <div id="boardWinStage" class="win-stage hidden"></div>
         <div class="grid-2 mt-4">
           <div class="p-card text-center">
-            <span class="mono" style="font-size:12px; color:var(--engineer);">AKTİF CREWMATE / OYUNCU</span>
-            <span id="boardAliveCount" style="font-size:38px; font-weight:900;">0</span>
+            <span class="mono" style="font-size:12px; color:var(--engineer);">AKTİF OYUNCU</span>
+            <span id="boardAliveCount" style="font-size:36px; font-weight:900;">0</span>
           </div>
           <div class="p-card text-center">
-            <span class="mono" style="font-size:12px; color:var(--hacker);">OFFLINE / ATILDI</span>
-            <span id="boardDeadCount" style="font-size:38px; font-weight:900;">0</span>
+            <span class="mono" style="font-size:12px; color:var(--hacker);">ELENDİ / OFFLINE</span>
+            <span id="boardDeadCount" style="font-size:36px; font-weight:900;">0</span>
           </div>
         </div>
         <div id="boardPlayersGrid" class="grid-board mt-4"></div>
@@ -237,11 +242,11 @@
   <!-- SETTINGS MODAL -->
   <div id="modalSettings" class="modal-bg hidden">
     <div class="card" style="width:100%; max-width:440px;">
-      <h3 style="margin:0 0 8px;">Firebase Bağlantı Ayarı</h3>
-      <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
-        Farklı cihazlarda (Telefon → Tahta) otomatik senkron için Firebase RTDB URL'sini yapıştır.
+      <h3 style="margin:0 0 8px;">Firebase RTDB Bağlantısı</h3>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">
+        Tüm oyuncuların aynı odayı görmesi için Realtime Database URL'sini gir (kurallarda okuma/yazma açık olmalı).
       </p>
-      <input id="inputFbUrl" class="input-box mono" placeholder="https://rootwille-default-rtdb.firebaseio.com" />
+      <input id="inputFbUrl" class="input-box mono" placeholder="https://proje-default-rtdb.firebaseio.com" />
       <div class="btn-row mt-4" style="justify-content:flex-end;">
         <button id="btnCloseSettings" class="btn-chip">KAPAT</button>
         <button id="btnSaveSettings" class="btn-chip cyan">KAYDET</button>
@@ -251,14 +256,13 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <!-- Uzayda Süzülme (Ejection) Animasyon Katmanı -->
   <div id="ejectOverlay" class="eject-overlay hidden">
     <div class="eject-actor">
       <img id="ejectPhoto" class="eject-photo hidden" alt="Atılan Oyuncu" />
       <div id="ejectFallback" class="eject-visor-fallback"></div>
     </div>
-    <div id="ejectText" class="eject-text">Yusuf uzaya fırlatıldı!</div>
-    <div id="ejectSub" class="eject-sub">IMPOSTOR (HACKER) idi</div>
+    <div id="ejectText" class="eject-text"></div>
+    <div id="ejectSub" class="eject-sub"></div>
   </div>
 
   <script type="module" src="js/main.js"></script>

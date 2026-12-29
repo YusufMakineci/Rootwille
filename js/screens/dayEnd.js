@@ -1,53 +1,48 @@
-import { ROLES } from '../config.js';
-import { state, findPlayer } from '../state.js';
-import { checkWin } from '../game/rules.js';
-import { publishToBoard } from '../game/summary.js';
+// Gün sonu ve oyun sonu ekranı.
+import { state, uid, resetSelections } from '../state.js';
+import { beginNight, returnToLobby } from '../game/room.js';
+import { currentRound } from '../game/rules.js';
+import { dbGet, dbPut } from '../services/roomStore.js';
+import { applyRoom } from '../services/roomSync.js';
 import { $ } from '../ui/dom.js';
 import { showScreen } from '../ui/router.js';
 import { renderWinStage } from '../ui/winStage.js';
-import { playEjectionAnimation } from '../ui/ejection.js';
 
-// Oylama sonucunu uygular, kazananı kontrol eder ve gün özetini yayınlar.
-export function finishDay({ eliminatedId, headline }) {
-  let detail = state.morningText;
-  let good = true;
-  let ejected = null;
-
-  const v = eliminatedId === null ? null : findPlayer(eliminatedId);
-  if (v) {
-    const roleLabel = ROLES[v.role].label;
-    v.alive = false;
-    v.status = 'ATILDI (Oylama)';
-    headline = `${v.name} uzaya fırlatıldı!`;
-    detail = `${roleLabel} idi • ${state.morningText}`;
-    good = v.role === 'HACKER';
-    ejected = { id: `${state.round}_${v.id}`, name: v.name, photo: v.photo || '', role: roleLabel };
-  }
-
-  const winner = checkWin(state.players);
-  $('dayEndBanner').className = good ? 'banner good' : 'banner';
-  $('dayEndTag').textContent = winner ? 'OYUN BİTTİ' : `GÜN ${state.round} BİTTİ`;
-  $('dayEndTitle').textContent = winner || headline;
-  $('dayEndSub').textContent = winner ? `${headline} — ${detail}` : detail;
-  $('btnNextNight').classList.toggle('hidden', Boolean(winner));
-  $('btnNewMatch').classList.toggle('hidden', !winner);
-  renderWinStage('phoneWinStage', winner, state.players);
-
+export function renderDayEnd(room, { st, round, list }) {
+  const isHost = room.hostId === uid;
+  const sum = st.summary || {};
+  $('dayEndBanner').className = sum.good === false ? 'banner' : 'banner good';
+  $('dayEndTag').textContent = st.winner ? 'OYUN BİTTİ' : `GÜN ${round} BİTTİ`;
+  $('dayEndTitle').textContent = sum.headline || 'Sonuç';
+  $('dayEndSub').textContent = sum.detail || '';
+  renderWinStage('phoneWinStage', st.winner, list);
+  $('btnHostNextNight').classList.toggle('hidden', !isHost || Boolean(st.winner));
+  $('btnHostNewMatch').classList.toggle('hidden', !isHost || !st.winner);
+  $('endWaitText').classList.toggle('hidden', isHost);
   showScreen('screenDayEnd');
-  playEjectionAnimation(ejected);
-  publishToBoard({
-    phaseLabel: winner ? 'OYUN BİTTİ' : `GÜN ${state.round} BİTTİ • OYLAMA`,
-    headline: winner || headline,
-    detail: state.passVotes > 0 ? `${detail} (${state.passVotes} Pas Oyu)` : detail,
-    winner,
-    good,
-    showVotes: true,
-    passVotes: state.passVotes,
-    ejected
-  });
 }
 
-export function initDayEnd({ onNextNight, onNewMatch }) {
-  $('btnNextNight').onclick = () => { state.round += 1; onNextNight(); };
-  $('btnNewMatch').onclick = onNewMatch;
+async function nextNight() {
+  const room = await dbGet(state.roomCode);
+  if (!room || room.hostId !== uid) return;
+  beginNight(room, currentRound(room) + 1);
+  resetSelections();
+  await dbPut(state.roomCode, room);
+  applyRoom(room);
+}
+
+async function newMatch() {
+  const room = await dbGet(state.roomCode);
+  if (!room || room.hostId !== uid) return;
+  returnToLobby(room);
+  resetSelections();
+  state.lastEjectKey = '';
+  state.lastWinSoundKey = '';
+  await dbPut(state.roomCode, room);
+  applyRoom(room);
+}
+
+export function initDayEnd() {
+  $('btnHostNextNight').onclick = nextNight;
+  $('btnHostNewMatch').onclick = newMatch;
 }

@@ -1,19 +1,25 @@
 // Giriş noktası: ekranları birbirine bağlar.
-// Akış: kurulum -> fotoğraf -> gece -> sabah -> oylama -> gün sonu -> (gece | yeni oyun)
+// Giriş: kurucu / katıl -> fotoğraf -> lobi
+// Maç (roomView.js, oda evresine göre): lobi -> gece -> gündüz oylaması -> gün sonu -> (gece | oyun sonu)
+import { initRoomSync } from './services/roomSync.js';
 import { initTopbar } from './screens/topbar.js';
-import { initSetup, openSetup } from './screens/setup.js';
-import { initPhoto, startPhotoRegistration } from './screens/photo.js';
-import { initNight, startNight } from './screens/night.js';
-import { initDay, openMorning } from './screens/day.js';
-import { initVote, startVote } from './screens/vote.js';
-import { initDayEnd, finishDay } from './screens/dayEnd.js';
+import { initHostSetup } from './screens/hostSetup.js';
+import { initJoin } from './screens/join.js';
+import { initPhoto, openPhotoStep } from './screens/photo.js';
+import { initLobby, enterLobby } from './screens/lobby.js';
+import { initNight } from './screens/night.js';
+import { initDay } from './screens/day.js';
+import { initDayEnd } from './screens/dayEnd.js';
 import { initBoard } from './screens/board.js';
+import { renderRoom } from './screens/roomView.js';
 
+initRoomSync(renderRoom);
 initTopbar();
-initSetup({ onStart: startPhotoRegistration });
-initPhoto({ onDone: startNight });
-initNight({ onDone: openMorning });
-initDay({ onStartVote: startVote });
-initVote({ onDone: finishDay });
-initDayEnd({ onNextNight: startNight, onNewMatch: openSetup });
+initHostSetup({ onReady: openPhotoStep });
+initJoin({ onReady: openPhotoStep });
+initPhoto({ onDone: enterLobby });
+initLobby();
+initNight();
+initDay();
+initDayEnd();
 initBoard();

@@ -10,32 +10,10 @@
   justify-content: center;
   gap: 6px;
 }
-.target-btn.selected {
-  background: linear-gradient(180deg, #38fedc 0%, #0ea5a0 100%);
-  color: #04151a;
-}
-.target-btn.danger-sel {
-  background: linear-gradient(180deg, #ff3333 0%, #b30000 100%);
-  color: #fff;
-}
+.target-btn.selected { background: linear-gradient(180deg, #38fedc 0%, #0ea5a0 100%); color: #04151a; }
+.target-btn.danger-sel { background: linear-gradient(180deg, #ff3333 0%, #b30000 100%); color: #fff; }
 
-.giant-code {
-  font-family: ui-monospace, monospace;
-  font-size: clamp(48px, 12vw, 88px);
-  font-weight: 900;
-  letter-spacing: 0.16em;
-  text-align: center;
-  color: var(--antivirus);
-  text-shadow: 0 6px 0 #000;
-  margin: 8px 0;
-}
+.giant-code { font-family: ui-monospace, monospace; font-size: clamp(46px, 12vw, 84px); font-weight: 900; letter-spacing: 0.16em; text-align: center; color: var(--antivirus); text-shadow: 0 6px 0 #000; margin: 8px 0; }
 
-.banner {
-  background: linear-gradient(180deg, #5e0e14 0%, #2a070a 100%);
-  border: 4px solid #000;
-  border-radius: 22px;
-  padding: 20px;
-  text-align: center;
-  box-shadow: 0 6px 0 #000;
-}
+.banner { background: linear-gradient(180deg, #5e0e14 0%, #2a070a 100%); border: 4px solid #000; border-radius: 22px; padding: 18px; text-align: center; box-shadow: 0 6px 0 #000; }
 .banner.good { background: linear-gradient(180deg, #0e4a2b 0%, #072616 100%); }

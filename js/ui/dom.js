@@ -7,29 +7,33 @@ export function showToast(msg) {
   setTimeout(() => el.classList.add('hidden'), 2600);
 }
 
+// Girişteki ilk 4 rakamı döndürür; eksikse null.
+export function readRoomCode(inputId) {
+  const code = ($(inputId).value || '').replace(/\D/g, '').slice(0, 4);
+  return code.length === 4 ? code : null;
+}
+
 export function avatarHtml(photo) {
   return photo ? `<img src="${photo}" class="player-avatar-sm" alt="" />` : '';
 }
 
-// Fotoğraf varsa resmi, yoksa yedek vizörü gösterir.
-export function setPhotoOrFallback(img, fallback, photo) {
-  if (photo) img.src = photo;
-  img.classList.toggle('hidden', !photo);
-  fallback.classList.toggle('hidden', Boolean(photo));
+export function playerCardHtml(p, badgesHtml) {
+  return `
+    <div class="p-card ${p.alive ? '' : 'dead'}">
+      <div style="display:flex;align-items:center;gap:10px;">${avatarHtml(p.photo)}<span class="p-name">${p.name}</span></div>
+      ${badgesHtml}
+    </div>
+  `;
 }
 
 // Tek seçimli oyuncu butonları (gece hedefi ve oylama).
-export function renderTargets(box, players, selectedClass, onSelect) {
+export function renderTargets(box, players, selectedId, selectedClass, onSelect) {
   box.innerHTML = '';
   players.forEach(p => {
     const b = document.createElement('button');
-    b.className = 'target-btn';
+    b.className = 'target-btn' + (selectedId === p.id ? ' ' + selectedClass : '');
     b.innerHTML = `${avatarHtml(p.photo)}<span>${p.name}</span>`;
-    b.onclick = () => {
-      if (onSelect(p) === false) return;
-      [...box.children].forEach(c => c.classList.remove(selectedClass));
-      b.classList.add(selectedClass);
-    };
+    b.onclick = () => onSelect(p.id);
     box.appendChild(b);
   });
 }
