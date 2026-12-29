@@ -1,0 +1,41 @@
+:root {
+  --bg: #05070e;
+  --card: #121a30;
+  --text: #f8fafc;
+  --muted: #9fb0c9;
+  --hacker: #ff1e1e;
+  --antivirus: #38fedc;
+  --analyst: #f5c518;
+  --engineer: #11d95e;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(2px 2px at 28% 72%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(2.5px 2.5px at 66% 14%, rgba(56,254,220,0.85), transparent),
+    radial-gradient(2px 2px at 82% 62%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(circle at 50% 0%, rgba(19, 46, 209, 0.28), transparent 58%),
+    radial-gradient(circle at 85% 90%, rgba(197, 17, 17, 0.22), transparent 52%);
+  color: var(--text);
+  font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+.app {
+  width: 100%;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 14px 14px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

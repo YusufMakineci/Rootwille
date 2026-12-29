@@ -1,0 +1,7 @@
+.win-stage { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 16px; margin-top: 12px; background: rgba(8, 13, 26, 0.75); border: 3px solid #000; border-radius: 20px; flex-wrap: wrap; }
+.clap-hand { font-size: clamp(32px, 6vw, 46px); display: inline-block; user-select: none; animation: clapLeft 0.55s ease-in-out infinite alternate; }
+.clap-hand.right { animation: clapRight 0.55s ease-in-out infinite alternate; }
+@keyframes clapLeft { from { transform: translateX(-6px) rotate(-16deg) scale(1); } to { transform: translateX(6px) rotate(12deg) scale(1.15); } }
+@keyframes clapRight { from { transform: translateX(6px) rotate(16deg) scaleX(-1) scale(1); } to { transform: translateX(-6px) rotate(-12deg) scaleX(-1) scale(1.15); } }
+.win-avatar-img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; border: 3px solid #38fedc; }
+.win-avatar-img.bad { border-color: #ff1e1e; }

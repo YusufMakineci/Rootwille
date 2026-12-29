@@ -1,0 +1,12 @@
+.eject-overlay { position: fixed; inset: 0; z-index: 80; background: radial-gradient(circle at 50% 50%, #0d1630 0%, #03050a 75%); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+.eject-actor { animation: ejectFloat 4.6s ease-in-out forwards; }
+.eject-photo { width: 124px; height: 124px; border-radius: 28px; object-fit: cover; border: 5px solid #000; }
+.eject-visor-fallback { width: 112px; height: 76px; border-radius: 36px; background: linear-gradient(180deg, #9cf6ff 0%, #38bdf8 55%, #0284c7 100%); border: 5px solid #000; }
+.eject-text { margin-top: 24px; font-size: clamp(24px, 5vw, 40px); font-weight: 900; text-align: center; color: #fff; }
+.eject-sub { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 15px; font-weight: 800; color: var(--analyst); }
+@keyframes ejectFloat {
+  0% { transform: translate(-55vw, 10vh) rotate(-25deg) scale(1.1); opacity: 0; }
+  15% { opacity: 1; }
+  55% { transform: translate(0vw, -4vh) rotate(190deg) scale(1); opacity: 1; }
+  100% { transform: translate(60vw, -22vh) rotate(420deg) scale(0.32); opacity: 0; }
+}
