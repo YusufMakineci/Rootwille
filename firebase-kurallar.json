@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": "$code.matches(/^[0-9][0-9][0-9][0-9](_photos)?$/)",
+        ".write": "$code.matches(/^[0-9][0-9][0-9][0-9](_photos)?$/)"
+      }
+    }
+  }
+}
