@@ -2,7 +2,7 @@
 //
 // list:     [{ id, name, alive, status }]
 // profiles: { [id]: { role, used, last, notes } }  (yalnızca kurucuda bulunan gizli bilgiler)
-import { ROLES, WINNERS } from '../config.js';
+import { ROLES, WINNERS, teamReveal } from '../config.js';
 import { legalTargets, checkWin, winnerIds, pickHackerTarget, tallyVotes } from './rules.js';
 
 const MAX_NOTES = 4;
@@ -27,7 +27,7 @@ function promoteDdos(players, next) {
   const heir = players.find(p => p.alive && p.role === 'DDOS');
   if (!heir) return;
   heir.role = 'HACKER';
-  Object.assign(next[heir.id], { role: 'HACKER', last: null });
+  Object.assign(next[heir.id], { role: 'HACKER', last: null, promoted: true });
   addNote(next[heir.id], 'Son virüs elendi. Artık virüs sensin!');
 }
 
@@ -83,7 +83,7 @@ export function resolveNight(list, profiles, choices, round) {
     Object.assign(victim, { alive: false, status });
     deaths += 1;
     events.push({ type, id });
-    lines.push(`${victim.name} ${text}`);
+    lines.push(`${victim.name} ${text} ${teamReveal(ROLES[victim.role].isBad)}.`);
   });
   if (!deaths) {
     events.push({ type: attacks.length ? 'saved' : 'quiet' });
@@ -103,12 +103,13 @@ export function resolveNight(list, profiles, choices, round) {
   return { players, profiles: next, feats, events, winner, winners: winner ? winnerIds(players, winner) : [], good: deaths === 0, text: lines.join(' ') };
 }
 
-// ballots: { [id]: hedefId | 'PASS' }. Ölü oyuncunun oyu sayılmaz.
+// ballots: { [id]: hedefId | 'PASS' }. Ölü oyuncunun oyu sayılmaz, oy göndermeyen pas geçmiş sayılır.
 export function resolveVotes(list, profiles, ballots) {
   const { players, next, byId } = begin(list, profiles);
-  const votes = Object.entries(ballots)
-    .filter(([id]) => byId[id] && byId[id].alive)
-    .map(([id, target]) => ({ id, target: byId[target] && byId[target].alive && target !== id ? target : 'PASS' }));
+  const votes = players.filter(p => p.alive).map(({ id }) => {
+    const target = ballots[id];
+    return { id, target: byId[target] && byId[target].alive && target !== id ? target : 'PASS' };
+  });
   const tally = tallyVotes(votes.map(v => v.target));
   const feats = votes
     .filter(v => v.target !== 'PASS' && isCrew(byId[v.id].role) && ROLES[byId[v.target].role].isBad)
@@ -122,5 +123,14 @@ export function resolveVotes(list, profiles, ballots) {
     else promoteDdos(players, next);
   }
   winner = winner || checkWin(players);
-  return { ...tally, players, profiles: next, feats, victim, winner, winners: winner ? winnerIds(players, winner, victim && victim.id) : [] };
+  return { ...tally, ballots: Object.fromEntries(votes.map(v => [v.id, v.target])), players, profiles: next, feats, victim, winner, winners: winner ? winnerIds(players, winner, victim && victim.id) : [] };
+}
+
+// Oyundan ayrılan kişi elenir. Oylamayla atılmadığı için Soytarı bu yolla kazanamaz.
+export function resolveLeave(list, profiles, id) {
+  const { players, next, byId } = begin(list, profiles);
+  Object.assign(byId[id], { alive: false, status: 'AYRILDI' });
+  promoteDdos(players, next);
+  const winner = checkWin(players);
+  return { players, profiles: next, feats: [], winner, winners: winner ? winnerIds(players, winner) : [] };
 }

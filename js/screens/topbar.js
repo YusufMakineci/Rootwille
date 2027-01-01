@@ -1,6 +1,6 @@
 // Üst çubuk (ses, ayar, çıkış) ve Firebase ayar penceresi.
 import { state } from '../state.js';
-import { audio, playClick, startMenuMusic, stopMenuMusic } from '../services/audio.js';
+import { audio, saveSound, playClick, startMenuMusic, stopMenuMusic } from '../services/audio.js';
 import { saveFirebaseUrl } from '../services/roomStore.js';
 import { $, showToast } from '../ui/dom.js';
 import { updateTopbar, isInMenu } from '../ui/router.js';
@@ -23,15 +23,16 @@ export function initTopbar() {
 
   // Ses açılınca müziği aşağıdaki genel tıklama dinleyicisi başlatır.
   $('btnToggleAudio').onclick = () => {
-    audio.muted = !audio.muted;
-    $('btnToggleAudio').textContent = audio.muted ? 'Sesi aç' : 'Sesi kapat';
+    saveSound(state.roleMode === 'board', audio.muted);
+    updateTopbar();
     if (audio.muted) stopMenuMusic();
   };
 
   // Tarayıcılar sesi ilk etkileşimden önce engellediği için menü müziği de burada başlar.
   document.addEventListener('click', (e) => {
     if (!e.target.closest('button')) return;
-    playClick();
+    // Gece dokunma sesi, hedef seçenleri ele verirdi
+    if ($('screenNight').classList.contains('hidden')) playClick();
     if (isInMenu()) startMenuMusic();
   });
 

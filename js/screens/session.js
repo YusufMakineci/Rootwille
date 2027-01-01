@@ -1,12 +1,12 @@
 // Odaya giriş, geri dönüş ve çıkış.
 import { state, uid } from '../state.js';
-import { createRoom, closeRoom, isHost } from '../game/host.js';
+import { createRoom, closeRoom, cleanOldRooms, isHost, roomOwner, IN_MATCH } from '../game/host.js';
 import { playersArray } from '../game/rules.js';
 import { isCryptoReady, myPublicKey } from '../services/crypto.js';
 import { readNode, patchNode } from '../services/roomStore.js';
 import { getRoom, enterRoom, leaveRoom } from '../services/roomSync.js';
 import { keepScreenOn } from '../services/wakeLock.js';
-import { savePhoto } from '../services/photos.js';
+import { savePhoto, deletePhoto, forgetPhotos } from '../services/photos.js';
 import { $, showToast, showSendError, toggleHidden } from '../ui/dom.js';
 import { showScreen } from '../ui/router.js';
 
@@ -19,7 +19,11 @@ const readSession = () => {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (_e) { return null; }
 };
 
-function openRoom() {
+// room: daha önce çıkış yapıp dönen oyuncu için odanın son hali
+function openRoom(room) {
+  if (room && room.players && room.players[uid] && room.players[uid].away) {
+    patchNode(state.roomCode, { [`players/${uid}/away`]: null }).catch(showSendError);
+  }
   localStorage.setItem(SESSION_KEY, JSON.stringify({ code: state.roomCode, mode: state.roleMode }));
   enterRoom();
   keepScreenOn();
@@ -35,6 +39,7 @@ export function goHome(message) {
 }
 
 export function forgetSession(message) {
+  forgetPhotos();
   localStorage.removeItem(SESSION_KEY);
   goHome(message);
 }
@@ -51,16 +56,28 @@ export function checkSecure() {
   return false;
 }
 
-// Kurucu oynamıyorsa fotoğraf adımı atlanır ve oyuncu kaydı oluşmaz.
-async function registerPlayer(room) {
-  const taken = playersArray(room).some(p => p.id !== uid && p.name.toLocaleLowerCase('tr') === state.myName.toLocaleLowerCase('tr'));
-  if (taken) {
-    showToast('Bu isim alınmış, başka bir isim yaz.');
-    return false;
-  }
+const isActive = (room) => Boolean(room.players && room.players[uid] && !room.players[uid].left);
+
+async function registerPlayer() {
   const player = { name: state.myName, pub: await myPublicKey(), photoV: await savePhoto(uid, state.myPhoto), alive: true, status: 'ONLINE' };
   await patchNode(state.roomCode, { [`players/${uid}`]: player });
-  return true;
+}
+
+// Fotoğraf adımından önce kodu denetler. Kod uygunsa true döner.
+export async function checkHostCode(code) {
+  try {
+    const owner = await roomOwner(code);
+    if (!owner) return true;
+    if (owner === 'other') showToast('Bu kod kullanımda, başka bir kod seç.');
+    else if (window.confirm('Bu kodla açık bir odan var. Odaya geri dönmek ister misin?')) {
+      state.roomCode = code;
+      state.roleMode = 'host';
+      openRoom();
+    }
+  } catch (_e) {
+    showSendError();
+  }
+  return false;
 }
 
 export async function hostRoom() {
@@ -69,8 +86,30 @@ export async function hostRoom() {
       showScreen('screenHostSetup');
       return showToast('Bu kod kullanımda, başka bir kod seç.');
     }
-    if (state.hostPlays) await registerPlayer(null);
+    if (state.hostPlays) await registerPlayer(); // yalnızca yöneten kurucunun oyuncu kaydı olmaz
     openRoom();
+  } catch (_e) {
+    showSendError();
+  }
+}
+
+// Odaya katılmaya engel olan durum; yoksa boş metin.
+function joinProblem(room) {
+  if (!room || !room.state) return 'Bu kodla açık bir oda yok.';
+  if (room.state.phase !== 'lobby') return isActive(room) ? '' : 'Maç sürüyor. Yeni oyun açılınca katılabilirsin.';
+  const taken = playersArray(room).some(p => p.id !== uid && p.name.toLocaleLowerCase('tr') === state.myName.toLocaleLowerCase('tr'));
+  return taken ? 'Bu isim alınmış, başka bir isim yaz.' : '';
+}
+
+// Kod ve isim, fotoğraf çekilmeden önce de burada denetlenir.
+export async function checkJoin(onReady) {
+  try {
+    const room = await readNode(state.roomCode);
+    const problem = joinProblem(room);
+    if (problem) return showToast(problem);
+    if (room.hostId === uid) state.roleMode = 'host';
+    if (room.state.phase === 'lobby') onReady();
+    else openRoom(room);
   } catch (_e) {
     showSendError();
   }
@@ -78,39 +117,37 @@ export async function hostRoom() {
 
 export async function joinRoom() {
   try {
-    const room = await readNode(state.roomCode);
-    if (!room || !room.state) {
+    const problem = joinProblem(await readNode(state.roomCode));
+    if (problem) {
       showScreen('screenJoin');
-      return showToast('Bu kodla açık bir oda yok.');
+      return showToast(problem);
     }
-    const known = room.players && room.players[uid];
-    if (room.state.phase === 'lobby') {
-      if (!await registerPlayer(room)) return showScreen('screenJoin');
-    } else if (!known) {
-      return goHome('Oyun başladı, bu maça katılamazsın.');
-    }
-    if (room.hostId === uid) state.roleMode = 'host';
+    await registerPlayer();
     openRoom();
   } catch (_e) {
     showSendError();
   }
 }
 
-async function resume() {
+export const sessionCode = () => (readSession() || {}).code;
+
+export async function resume() {
   const session = readSession();
   if (!session) return;
   try {
     const room = await readNode(session.code);
-    if (!room || (room.hostId !== uid && !(room.players && room.players[uid]))) return forgetSession('Oda artık açık değil.');
+    if (!room || (room.hostId !== uid && !isActive(room))) return forgetSession('Oda artık açık değil.');
     state.roomCode = session.code;
     state.roleMode = session.mode;
-    openRoom();
+    openRoom(room);
   } catch (_e) {
     showSendError();
   }
 }
 
-// Lobiden çıkan oyuncu odadan silinir. Maç sırasında çıkan, ana ekrandan geri dönebilir.
+// Lobiden çıkan oyuncu odadan silinir, yeniden katılabilir. Maç sırasında ya da sonunda çıkan oyuncunun yeri ve rolü durur:
+// "Odaya geri dön" ile döner, o zamana kadar kurucunun ekranında "çıkış yaptı" görünür.
+// Elenen oyuncuya maç bitene kadar çıkış düğmesi gösterilmez (ui/router.js).
 export async function leave() {
   const room = getRoom();
   if (!room || state.roleMode === 'board') return goHome();
@@ -122,17 +159,25 @@ export async function leave() {
     try { await closeRoom(code); } catch (_e) { showSendError(); }
     return;
   }
-  if (phase === 'lobby') {
-    const code = state.roomCode;
-    forgetSession();
-    return patchNode(code, { [`players/${uid}`]: null }).catch(showSendError);
+  if (IN_MATCH.includes(phase) && !window.confirm('Oyun sürüyor. Dönene kadar hamle yapamaz ve oy veremezsin. Ana ekrandaki "Odaya geri dön" ile dönebilirsin. Çıkılsın mı?')) return;
+  const code = state.roomCode;
+  if (phase === 'lobby') forgetSession();
+  else goHome();
+  try {
+    if (phase === 'lobby') await Promise.all([patchNode(code, { [`players/${uid}`]: null }), deletePhoto(code, uid)]);
+    else await patchNode(code, { [`players/${uid}/away`]: true });
+  } catch (_e) {
+    showSendError();
   }
-  if (phase !== 'ended' && !window.confirm('Oyun sürüyor. Çıkarsan herkes seni bekler. Emin misin?')) return;
-  goHome();
 }
 
 export function initSession({ onLeave: callback }) {
   onLeave = callback;
   $('btnResume').onclick = resume;
   renderResume();
+  cleanOldRooms().catch(() => {});
+  // Kurucunun sekmesi yanlışlıkla kapanırsa oyun durur
+  window.addEventListener('beforeunload', (e) => {
+    if (isHost() && state.roleMode === 'host') e.preventDefault();
+  });
 }

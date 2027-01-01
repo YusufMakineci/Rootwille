@@ -2,6 +2,7 @@
 import { state } from '../state.js';
 import { playEject, playRooster, playStart, playApplauseAndFanfare } from '../services/audio.js';
 import { photoOf } from '../services/photos.js';
+import { avatarOf } from '../avatars.js';
 import { $, toggleHidden } from './dom.js';
 
 function playEjection(ejected) {
@@ -9,8 +10,11 @@ function playEjection(ejected) {
   if (photo) $('ejectPhoto').src = photo;
   toggleHidden('ejectPhoto', !photo);
   toggleHidden('ejectFallback', photo);
-  $('ejectText').textContent = `${ejected.name} köyden atıldı!`;
-  $('ejectSub').textContent = `Rolü: ${ejected.role}`;
+  const { icon, color } = avatarOf(ejected);
+  $('ejectFallback').textContent = icon;
+  $('ejectFallback').style.background = color;
+  $('ejectText').textContent = `${ejected.name} uzaya fırlatıldı!`;
+  $('ejectSub').textContent = ejected.reveal;
   toggleHidden('ejectOverlay', false);
   playEject();
   setTimeout(() => toggleHidden('ejectOverlay', true), 4600);

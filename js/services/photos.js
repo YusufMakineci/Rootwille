@@ -56,4 +56,12 @@ export async function savePhoto(id, photo) {
   return photoV;
 }
 
+// Fotoğraflar bu cihazda da kalmasın diye odadan çıkınca silinir.
+export function forgetPhotos() {
+  cache = { code: null, items: {} };
+  tries.clear();
+  localStorage.removeItem(CACHE_KEY);
+}
+
+export const deletePhoto = (code, id) => writeNode(`${photosPath(code)}/${id}`, null);
 export const deletePhotos = (code) => writeNode(photosPath(code), null);

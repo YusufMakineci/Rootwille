@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/win-stage.css" />
   <link rel="stylesheet" href="css/scores.css" />
   <link rel="stylesheet" href="css/tv.css" />
+  <link rel="stylesheet" href="css/votes.css" />
   <link rel="stylesheet" href="css/overlays.css" />
 </head>
 <body>
@@ -130,9 +131,9 @@
           <p id="roleAutoInfo" style="margin:0; font-size:13px; color:#cbd5e1;">Roller oyuncu sayısına göre dağıtılır. Aşağıda bu kişi sayısındaki dağılımı görürsün.</p>
           <div id="roleManual" class="grid-2 hidden" style="gap:8px;"></div>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px;">
-          <span class="mono" style="font-size:11px; color:var(--antivirus); font-weight:900;">TARTIŞMA SÜRESİ</span>
-          <button id="btnDiscussTime" class="btn-chip cyan">3 DAKİKA</button>
+        <div style="margin-top:14px; padding:12px; background:#080d1a; border:2.5px solid #000; border-radius:14px;">
+          <span class="mono" style="font-size:11px; color:var(--antivirus); font-weight:900;">SÜRELER (DAKİKA)</span>
+          <div id="durationControls" style="display:grid; gap:8px; margin-top:8px;"></div>
         </div>
       </div>
       <p id="lobbyRoleSummary" class="mono text-center mt-3" style="font-size:12px; color:#cbd5e1;"></p>
@@ -153,10 +154,10 @@
       </div>
       <button id="btnRevealRole" class="btn-dark mt-3">👁 ROLÜMÜ GÖR</button>
       <div id="nightSecret" class="hidden">
-        <p id="nightTeamInfo" class="mono text-center mt-3 hidden" style="font-size:12px; color:#ff8a8a;"></p>
+        <p id="nightTeamInfo" class="mono text-center mt-3" style="font-size:12px; color:#cbd5e1;"></p>
         <div id="actionTargets" class="grid-2 mt-3"></div>
-        <button id="btnConfirmAction" class="btn-green mt-4">GECEYİ ONAYLA</button>
-        <button id="btnSkipAction" class="btn-dark mt-2 hidden"></button>
+        <button id="btnConfirmAction" class="btn-green mt-4"></button>
+        <button id="btnSkipAction" class="btn-dark mt-2">BU GECE SEÇİM YAPMA</button>
       </div>
       <p id="nightProgressText" class="mono text-center mt-3" style="font-size:12px; color:var(--muted);"></p>
       <button id="btnHostForceResolveNight" class="btn-amber mt-2 hidden">KURUCU: GECEYİ ÇÖZÜMLE</button>
@@ -180,8 +181,8 @@
       </div>
 
       <div id="voteArea">
-        <p class="mono text-center" style="font-size:12px; color:var(--antivirus);">GİZLİ OYUNU SEÇ (SADECE SEN GÖRÜRSÜN)</p>
-        <p class="text-center" style="margin:4px 0 0; font-size:12px; color:var(--muted);">Oylar eşitse ya da pas oyları en yüksek oya ulaşırsa kimse atılmaz.</p>
+        <p class="mono text-center" style="font-size:12px; color:var(--antivirus);">OYUNU SEÇ (OYLAMA BİTENE KADAR GİZLİ)</p>
+        <p id="voteRule" class="text-center" style="margin:4px 0 0; font-size:12px; color:var(--muted);"></p>
         <div id="voteTargets" class="grid-2 mt-2"></div>
         <div class="grid-2 mt-3">
           <button id="btnPassVote" class="btn-amber">PAS GEÇ</button>
@@ -200,8 +201,12 @@
         <p id="dayEndSub" style="margin:0; font-size:14px;"></p>
       </div>
       <div id="phoneWinStage" class="win-stage hidden"></div>
+      <div id="phoneVotes" class="hidden">
+        <h3 class="score-title">KİM KİME OY VERDİ</h3>
+        <div id="phoneVotesBody"></div>
+      </div>
       <div id="phoneScores" class="hidden">
-        <h3 class="score-title">BU MAÇIN PUANLARI</h3>
+        <h3 class="score-title">ROLLER VE BU MAÇIN PUANLARI</h3>
         <div id="matchPoints" class="score-table"></div>
         <h3 class="score-title">GENEL SIRALAMA</h3>
         <div id="phoneStandings" class="score-table"></div>
@@ -214,8 +219,15 @@
     <!-- KURUCU: maç içi panel -->
     <details id="hostPanel" class="card center-card hidden" open>
       <summary class="mono">KURUCU PANELİ</summary>
+      <div id="hostTime" class="time-row">
+        <button id="btnTimeLess" class="btn-dark"></button>
+        <b id="hostClock" class="mono"></b>
+        <button id="btnTimeMore" class="btn-dark"></button>
+      </div>
       <p id="hostWaiting"></p>
+      <p id="hostAway"></p>
       <div id="hostPlayers" class="score-table mt-3"></div>
+      <button id="btnCancelMatch" class="btn-dark mt-3">MAÇI İPTAL ET (PUANSIZ)</button>
     </details>
 
     <!-- BOARD -->
@@ -267,7 +279,15 @@
 
   <!-- TAHTA: tam ekran sahneler -->
   <div id="tvEvent" class="tv-layer hidden"></div>
+  <div id="tvVotes" class="tv-layer hidden">
+    <h2>KİM KİME OY VERDİ</h2>
+    <div id="tvVotesBody"></div>
+  </div>
   <div id="tvWin" class="tv-layer hidden"></div>
+  <div id="tvRoles" class="tv-layer hidden">
+    <h2 id="tvRolesTitle"></h2>
+    <div id="tvRolesBody"></div>
+  </div>
   <div id="tvScores" class="tv-layer hidden">
     <h2>GENEL SIRALAMA</h2>
     <div id="tvStandings"></div>
@@ -305,7 +325,7 @@
   <div id="ejectOverlay" class="eject-overlay hidden">
     <div class="eject-actor">
       <img id="ejectPhoto" class="eject-photo hidden" alt="Atılan Oyuncu" />
-      <div id="ejectFallback" class="eject-visor-fallback"></div>
+      <div id="ejectFallback" class="eject-avatar"></div>
     </div>
     <div id="ejectText" class="eject-text"></div>
     <div id="ejectSub" class="eject-sub"></div>

@@ -1,27 +1,32 @@
 // Gün sonu ve oyun sonu ekranı.
-import { WIN_SCENES } from '../config.js';
 import { isHost, nextNight, newMatch } from '../game/host.js';
-import { $, showSendError, toggleHidden } from '../ui/dom.js';
+import { $, setHtml, showSendError, toggleHidden } from '../ui/dom.js';
 import { showScreen } from '../ui/router.js';
 import { renderMatchPoints, renderStandings } from '../ui/scoreTables.js';
+import { votesHtml } from '../ui/votes.js';
 import { renderWinStage } from '../ui/winStage.js';
+import { rememberScores } from './info.js';
 
 export function renderDayEnd(room, { st, round, list }) {
   const host = isHost(room);
   const sum = st.summary;
-  $('dayEndTag').textContent = st.winner ? 'Oyun bitti' : `Gün ${round} bitti`;
+  $('dayEndBanner').className = sum.good ? 'banner good' : 'banner';
+  $('dayEndTag').textContent = st.winner ? 'OYUN BİTTİ' : `GÜN ${round} BİTTİ`;
   $('dayEndTitle').textContent = sum.headline;
   $('dayEndSub').textContent = sum.detail || '';
   renderWinStage('phoneWinStage', st, list);
+  toggleHidden('phoneVotes', !sum.ballots);
+  if (sum.ballots) setHtml($('phoneVotesBody'), votesHtml(sum.ballots, list).html);
   toggleHidden('phoneScores', !st.winner);
   if (st.winner) {
+    rememberScores(room);
     renderMatchPoints($('matchPoints'), st.points, list);
     renderStandings($('phoneStandings'), room.scores);
   }
   toggleHidden('btnHostNextNight', !host || st.winner);
   toggleHidden('btnHostNewMatch', !host || !st.winner);
   toggleHidden('endWaitText', host);
-  showScreen('screenDayEnd', st.winner ? WIN_SCENES[st.winner] : 'dusk');
+  showScreen('screenDayEnd');
 }
 
 export function initDayEnd() {

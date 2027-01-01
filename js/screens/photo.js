@@ -24,13 +24,13 @@ async function startCamera() {
   state.myPhoto = '';
   const status = $('camStatus');
   if (!isCameraSupported()) {
-    status.textContent = 'Kamera yok. Galeriden seçebilirsin.';
+    status.textContent = 'Kamera yok. Galeriden seçebilir ya da fotoğrafsız girebilirsin.';
     return;
   }
   try {
-    if (await openCamera($('camVideo'))) status.textContent = 'Hazır! Fotoğrafını çek.';
+    if (await openCamera($('camVideo'))) status.textContent = 'Hazır! Çek 📸';
   } catch (_e) {
-    status.textContent = 'Kamera izni verilmedi. Galeriden seçebilirsin.';
+    status.textContent = 'Kamera izni verilmedi. Galeriden seçebilir ya da fotoğrafsız girebilirsin.';
   }
 }
 

@@ -1,11 +1,20 @@
 // --- TAM WEB AUDIO API (AMBIENT MÜZİK, CLICK, BAŞLANGIÇ, HOROZ, ELENME, ALKIŞ) ---
 export const audio = {
   ctx: null,
-  muted: false,
+  muted: true,
   musicPlaying: false,
   musicTimer: null,
   chordIdx: 0
 };
+
+// Telefon sessiz, TV sesli başlar; kullanıcının seçimi ikisi için ayrı hatırlanır.
+const soundKey = (tv) => (tv ? 'rootville_sound_tv' : 'rootville_sound');
+export function loadSound(tv) {
+  audio.muted = (localStorage.getItem(soundKey(tv)) || (tv ? 'on' : 'off')) === 'off';
+}
+export function saveSound(tv, on) {
+  localStorage.setItem(soundKey(tv), on ? 'on' : 'off');
+}
 
 function ensureAudio() {
   if (!audio.ctx) {

@@ -15,12 +15,10 @@ export const state = {
   myName: '',
   myPhoto: '',
   hostPlays: true,
-  discussMinutes: 3,
-  // auto: true iken dağılım oyuncu sayısına göre hesaplanır, diğer sayılar yalnızca elle ayarda geçerlidir
-  customRoles: { auto: true, HACKER: 2, DDOS: 1, ANTIVIRUS: 1, ANALYST: 1, VIGILANTE: 1, BACKUP: 1, JESTER: 1, TROJAN: 1 },
 
   // Gönderilmemiş seçimler ve gizli bilgilerin ekranda açık olup olmadığı
   selectedTarget: null,
+  sentTarget: undefined, // bu gece gönderilen hedef; sayfa yenilendiyse bilinmez
   selectedVote: null,
   secretShown: false,
 
@@ -30,6 +28,7 @@ export const state = {
 
 export function resetSelections() {
   state.selectedTarget = null;
+  state.sentTarget = undefined;
   state.selectedVote = null;
   state.secretShown = false;
 }

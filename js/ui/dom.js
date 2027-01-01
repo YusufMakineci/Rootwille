@@ -1,4 +1,5 @@
 import { photoOf } from '../services/photos.js';
+import { avatarOf } from '../avatars.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -33,21 +34,31 @@ export function setHtml(el, html) {
   return true;
 }
 
-// Her oyuncu köyde bir evdir; fotoğrafı penceresinde görünür, elenince ışığı söner.
-export function windowHtml(player) {
+// Oyuncunun fotoğrafı, yoksa kendine özel avatarı.
+export function avatarHtml(player, cls = 'player-avatar-sm') {
   const photo = photoOf(player);
-  return `<span class="window">${photo ? `<img src="${photo}" alt="" />` : '<span class="no-photo"></span>'}</span>`;
+  if (photo) return `<img src="${photo}" class="${cls}" alt="" />`;
+  const { icon, color } = avatarOf(player);
+  return `<span class="${cls} avatar" style="background:${color}">${icon}</span>`;
 }
 
-export const houseHtml = (p, extra = '') =>
-  `<div class="house ${p.alive ? '' : 'dead'}">${windowHtml(p)}<b>${escapeHtml(p.name)}</b>${extra}</div>`;
+export function playerCardHtml(p, badgesHtml) {
+  return `
+    <div class="p-card ${p.alive ? '' : 'dead'}">
+      <div style="display:flex;align-items:center;gap:10px;">${avatarHtml(p)}<span class="p-name">${escapeHtml(p.name)}</span></div>
+      ${badgesHtml}
+    </div>
+  `;
+}
 
-// Tek seçimli evler (gece hedefi ve oylama).
-export function renderTargets(box, players, selectedId, onSelect) {
-  setHtml(box, players.map(p => `<button class="house" data-id="${escapeHtml(p.id)}">${windowHtml(p)}<b>${escapeHtml(p.name)}</b></button>`).join(''));
+// Tek seçimli oyuncu butonları (gece hedefi ve oylama).
+export function renderTargets(box, players, selectedId, selectedClass, onSelect) {
+  const html = players.map(p =>
+    `<button class="target-btn" data-id="${escapeHtml(p.id)}">${avatarHtml(p)}<span>${escapeHtml(p.name)}</span></button>`
+  ).join('');
+  setHtml(box, html);
   [...box.children].forEach(b => {
-    b.classList.toggle('picked', b.dataset.id === selectedId);
-    b.setAttribute('aria-pressed', b.dataset.id === selectedId);
+    b.className = 'target-btn' + (b.dataset.id === selectedId ? ' ' + selectedClass : '');
     b.onclick = () => onSelect(b.dataset.id);
   });
 }

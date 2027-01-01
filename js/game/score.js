@@ -3,10 +3,10 @@
 import { WINNERS } from '../config.js';
 
 // Az kazanan taraflar daha çok puan alır ki rolü şans eseri gelen herkesin ödül şansı benzer olsun.
-const WIN_POINTS = { [WINNERS.VILLAGE]: 2, [WINNERS.VIRUS]: 6, [WINNERS.JESTER]: 10 };
+export const WIN_POINTS = { [WINNERS.VILLAGE]: 2, [WINNERS.VIRUS]: 6, [WINNERS.JESTER]: 10 };
 
 // Maç içindeki bireysel başarılar (feat).
-const FEATS = {
+export const FEATS = {
   vote: { points: 1, label: 'Virüse oy' },
   scan: { points: 1, label: 'Virüs bulma' },
   revive: { points: 1, label: 'Köylü geri getirme' },

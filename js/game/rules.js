@@ -1,5 +1,5 @@
 // Saf oyun kuralları: DOM'a, ağa ve cihaz durumuna dokunmaz.
-import { ROLES, WINNERS } from '../config.js';
+import { ROLES, WINNERS, DURATIONS } from '../config.js';
 
 export function playersArray(room) {
   if (!room || !room.players) return [];
@@ -7,6 +7,9 @@ export function playersArray(room) {
 }
 
 export const roundKey = (round) => 'r' + round;
+
+// Kurucunun lobide seçtiği evre süresi (saniye).
+export const durationOf = (room, phase) => (room && room.durations && room.durations[phase]) || DURATIONS[phase].start;
 
 // Dağıtım önceliği: yer kalmazsa sondakiler eksik kalır, artan herkes köylü olur.
 export const SPECIAL_ROLES = ['HACKER', 'DDOS', 'ANTIVIRUS', 'ANALYST', 'JESTER', 'VIGILANTE', 'TROJAN', 'BACKUP'];
@@ -40,6 +43,10 @@ export function getRoleDist(n, cfg) {
   return dist;
 }
 
+// Bundan fazla virüsle oyun baştan ya da ilk ölümde biterdi.
+export const maxBadCount = (n) => Math.ceil((n - 1) / 2) - 1;
+export const badCount = (dist) => Object.keys(dist).reduce((sum, role) => sum + (ROLES[role].isBad ? dist[role] : 0), 0);
+
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -61,7 +68,7 @@ export function legalTargets(me, list) {
     case 'ANTIVIRUS': return alive.filter(p => p.id !== me.last);
     case 'ANALYST': return alive.filter(p => p.id !== me.id);
     case 'VIGILANTE': return me.used ? [] : alive.filter(p => p.id !== me.id);
-    case 'BACKUP': return me.used ? [] : list.filter(p => !p.alive);
+    case 'BACKUP': return me.used ? [] : list.filter(p => !p.alive && !p.left);
     default: return [];
   }
 }
@@ -75,11 +82,11 @@ export function checkWin(list) {
   return null;
 }
 
-// Ölmüş olsalar da kazanan takımın bütün üyeleri. Soytarı köylülerle kazanmaz.
+// Ölmüş olsalar da kazanan takımın bütün üyeleri. Soytarı köylülerle, oyundan ayrılan da takımıyla kazanmaz.
 export function winnerIds(list, winner, ejectedId) {
   if (winner === WINNERS.JESTER) return [ejectedId];
   const bad = winner === WINNERS.VIRUS;
-  return list.filter(p => (bad ? ROLES[p.role].isBad : !ROLES[p.role].isBad && p.role !== 'JESTER')).map(p => p.id);
+  return list.filter(p => !p.left && (bad ? ROLES[p.role].isBad : !ROLES[p.role].isBad && p.role !== 'JESTER')).map(p => p.id);
 }
 
 function countVotes(ids) {
@@ -96,11 +103,15 @@ export function pickHackerTarget(targetIds) {
   return topIds.length ? topIds[Math.floor(Math.random() * topIds.length)] : null;
 }
 
-// Eşitlikte veya pas oyları en yüksek oya ulaştığında kimse atılmaz.
+// Atılmak için hayattakilerin en az yarısının oyu gerekir.
+export const votesNeeded = (aliveCount) => Math.ceil(aliveCount / 2);
+
+// targets: hayattaki herkesin oyu; oy göndermeyen 'PASS' sayılır. Yeterli oy çıkmazsa ya da eşitlikte kimse atılmaz.
 export function tallyVotes(targets) {
   const { tallies, maxVotes, topIds } = countVotes(targets.filter(t => t !== 'PASS'));
   const passVotes = targets.filter(t => t === 'PASS').length;
+  const needed = votesNeeded(targets.length);
   const tied = topIds.length > 1;
-  const eliminatedId = topIds.length === 1 && maxVotes > passVotes ? topIds[0] : null;
-  return { tallies, passVotes, maxVotes, tied, eliminatedId };
+  const eliminatedId = topIds.length === 1 && maxVotes >= needed ? topIds[0] : null;
+  return { tallies, passVotes, maxVotes, needed, tied, eliminatedId };
 }

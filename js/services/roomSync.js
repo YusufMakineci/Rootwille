@@ -6,6 +6,7 @@ let room = null;
 let unsubscribe = null;
 let renderRoom = () => {};
 let handleClosed = () => {};
+let handleMissing = () => {};
 
 export const getRoom = () => room;
 
@@ -36,7 +37,7 @@ export function enterRoom() {
     else if (existed) {
       room = null;
       handleClosed();
-    }
+    } else handleMissing();
   });
 }
 
@@ -59,7 +60,8 @@ export async function commit(changes) {
   }
 }
 
-export function initRoomSync({ onRender, onClosed }) {
+export function initRoomSync({ onRender, onClosed, onMissing }) {
   renderRoom = onRender;
   handleClosed = onClosed;
+  handleMissing = onMissing;
 }

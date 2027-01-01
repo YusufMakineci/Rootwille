@@ -1,0 +1,16 @@
+.hidden { display: none !important; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.text-center { text-align: center; }
+
+.modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0d1425; border: 3px solid var(--antivirus); color: #fff; font-weight: 800; font-size: 12px; padding: 10px 16px; border-radius: 12px; z-index: 60; box-shadow: 0 6px 0 #000; }
+
+.info-card { display: flex; flex-direction: column; width: 100%; max-width: 560px; max-height: calc(100dvh - 32px); }
+.info-card h2 { margin: 0; font-size: 22px; }
+#infoBody { flex: 1; min-height: 0; overflow-y: auto; }
+#infoBody .score-row span { flex-shrink: 0; }
+#infoBody .score-row small { font-size: 13px; line-height: 1.4; }
+.info-list { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+.info-list li + li { margin-top: 6px; }
